@@ -569,10 +569,12 @@ test.describe('under a Mac user agent', () => {
     });
 
     await scenario(context, 'a session SoundCraft cannot open leaves the empty session open (empty), whose save is a new \'Untitled.scraftz\'', async (page, downloads) => {
-      // A deflated bundle: SoundCraft reads only stored entries. Without `empty` its demo session
+      // A bundle whose session is cut off in the middle of its JSON. (Up to 0.20 a deflated bundle
+      // served here; since 0.21.0 SoundCraft reads deflate.) Without `empty` its demo session
       // would stay open instead.
-      const deflated = Buffer.from(zipSync(unzipStored(PROBE), { level: 6 }));
-      const app = await openInHost(page, 'craftsuite-probe.scraftz', { bytes: deflated });
+      const { scraft } = bundle(PROBE);
+      const damaged = Buffer.from(zipSync({ ...unzipStored(PROBE), [scraft]: Buffer.from('{"format_version": 1, "tracks": [') }, { level: 0 }));
+      const app = await openInHost(page, 'craftsuite-probe.scraftz', { bytes: damaged });
       await save(page, app); // no path: Save asks for a name, 'Untitled.scraftz'
       await confirmDialog(page, app);
       const { save: saved, bytes } = await hostSave(page, 1);

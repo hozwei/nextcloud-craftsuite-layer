@@ -619,7 +619,9 @@ test('contract: an allowed host opens the file and stores every save, nothing is
 });
 
 test('saved-as: new-project names, copies of other versions, files the user brings in', async ({ context, browserName }) => {
-  test.slow(); // eight scenarios, each loading the 60 MB app
+  // Eight scenarios, each loading the 60 MB app: about 3 min here, and on a GitHub runner up to
+  // the 6 min of test.slow() (0.26.0 passed there only on the retry), so 10 min.
+  test.setTimeout(600_000);
 
   // Every new project saves as 'Untitled Project.ecproj' without asking, and the format has no
   // document identity: the opened file's save cannot be told from a new project's.

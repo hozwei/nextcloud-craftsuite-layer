@@ -358,7 +358,7 @@ the `@ui` test.
 | Test | What it checks |
 |---|---|
 | `contract` | An allowed host: the handshake with the served app version; `ready` only after `#loading` was removed, while FilmCraft's drop listener came earlier (times recorded in the frame and the host page); the frame address `?ack=…&result=…&fresh`. The open of `craftsuite-probe.fcproj`, which stores `Probe Title`: a marker (M) saved with Ctrl+S arrives as the document under the opened name, with the edit and the fixture's notes, and so does the next Ctrl+S. Save a Copy (Ctrl+Alt+S) and a new project's save (Ctrl+Alt+N, Ctrl+S) arrive as new files. Nothing becomes a browser download, also not after the deadlines for the host's confirmation and result. Without WebGL2 and WebGPU (blocked in the frame) the host gets `the app failed to start: failed to create wgpu surface ...` and no `ready`, after FilmCraft's reload to `?fresh&webgl`, although its drop listener was there. |
-| `saved-as` | An opened `Probe Title Selection.fcproj` (the fixture under another name): File > Export > Selection as FilmCraft Project… of its sequence, named and stored like the opened file but without `view`, is a new file; Save As first: `Probe Title.fcproj` as the document, then Ctrl+S again. An opened `Probe Title copy.fcproj`: Save a Copy is a new file, Ctrl+S the document. `old-schema.fcproj` (schema 15): the backup with the opened bytes is a new file, the save in schema 17 the document. The blank of the Nextcloud app's "+ New" entry, `blank.fcproj` as in `craftsuite_layer/assets/` (an empty project storing `New FilmCraft project`), opens (`execute('project.inspect')`; `ui.elements` can stay unanswered after it), and its first Ctrl+S, without an edit, brings the schema backup (the blank stays in schema 15, which every FilmCraft from 0.6.0 opens) as a new file, then the document. An opened `Untitled.fcproj` storing `FilmCraft – Demo Project`: its Save As and a new project saved under the opened name are new files. An opened EDL: imported, and its EDL export and the demo project's save are new files. A project with the opened name from the user's disk (Chromium: a trusted drop; WebKit: Open Project with the file input): Ctrl+S is a new file. An earlier session's unsaved project named `corrupt` and an imported WAV in OPFS, then the host opens a `corrupt.fcproj` FilmCraft refuses: nothing of the earlier session comes back, Ctrl+S saves the demo project as a new file, and the WAV imported again keeps its name. |
+| `saved-as` | An opened `Probe Title Selection.fcproj` (the fixture under another name): File > Export > Selection as FilmCraft Project… of its sequence, named and stored like the opened file but without `view`, is a new file; Save As first: `Probe Title.fcproj` as the document, then Ctrl+S again. An opened `Probe Title copy.fcproj`: Save a Copy is a new file, Ctrl+S the document. `old-schema.fcproj` (schema 15): the backup with the opened bytes is a new file, the save in schema 19 the document. The blank of the Nextcloud app's "+ New" entry, `blank.fcproj` as in `craftsuite_layer/assets/` (an empty project storing `New FilmCraft project`), opens (`execute('project.inspect')`; `ui.elements` can stay unanswered after it), and its first Ctrl+S, without an edit, brings the schema backup (the blank stays in schema 15, which every FilmCraft from 0.6.0 opens) as a new file, then the document. An opened `Untitled.fcproj` storing `FilmCraft – Demo Project`: its Save As and a new project saved under the opened name are new files. An opened EDL: imported, and its EDL export and the demo project's save are new files. A project with the opened name from the user's disk (Chromium: a trusted drop; WebKit: Open Project with the file input): Ctrl+S is a new file. An earlier session's unsaved project named `corrupt` and an imported WAV in OPFS, then the host opens a `corrupt.fcproj` FilmCraft refuses: nothing of the earlier session comes back, Ctrl+S saves the demo project as a new file, and the WAV imported again keeps its name. |
 | `language` | The host's language under the browser locale `en-US`: with `lang=de`, `ready` reports `de`, FilmCraft reports `de` as its interface language (`request('ui.inspect')`, polled: a request answered on its very first frame, before the frame applies the language, can still say `en`), File > Save is labelled `Speichern` (`request('ui.menu.list')`), and the open project is the opened `craftsuite-probe.fcproj` (`execute('project.inspect')`: `Probe Title` at `/projects/craftsuite-probe.fcproj`). |
 | `ui` (`@ui`) | The File menu with the pointer, on the opened `craftsuite-probe.fcproj`: Save saves the document; Export > EDL… arrives as a new file. |
 
@@ -372,9 +372,10 @@ FilmCraft has no command palette. The tests use its keyboard shortcuts
 (`engine/src/shortcut_presets.rs`), wait for what FilmCraft shows through `window.filmcraft`
 (`request('ui.elements')`: the Project panel's `<project>.fcproj`, the open menus; `files()`: the
 file a drop delivered), and run File > Export > EDL… and Selection as FilmCraft Project… in the
-`saved-as` test with `window.filmcraft.execute('file.exportEdl')` and
-`execute('file.exportSelectionProject')`, which go the menu item's way
-(`ui-egui/src/control.rs:103-110`), after selecting the sequence as a click in the Project panel
+`saved-as` test with `window.filmcraft.request('ui.menu.invoke', {command: 'file.exportEdl'})`
+and the same for `file.exportSelectionProject`, which go the menu item's way, dialog included
+(`ui-egui/src/control.rs`; since 0.21.0 `execute()` never opens a command's dialog,
+storytold/filmcraft#1540, and these two then fail with "need `path`"), after selecting the sequence as a click in the Project panel
 does (`execute('project.select', …)`). Only the `ui` test clicks with the pointer. It clicks in
 the middle of the rectangle `request('ui.elements')` reports for the File menu (`menu.File`), its
 Save (`menu.file.save`) and the Export submenu's EDL… (`menu.file.exportEdl`), so a menu that
@@ -410,12 +411,14 @@ Selection as Project. When a new release fails the canary:
   Ctrl+Alt+S, Ctrl+Alt+N, Ctrl+O (WebKit), M and the arrow keys are used by the contract tests.
   Check them against `shortcut_presets.rs` before holding a release back.
 
-The fixtures in `tests/e2e/fixtures/filmcraft/`: `FilmCraft Demo.fcproj` is FilmCraft 0.16.0's
-Ctrl+S (schema 17) of FilmCraft 0.6.0's save of the demo project it opened at start, and
+The fixtures in `tests/e2e/fixtures/filmcraft/`: `FilmCraft Demo.fcproj` is FilmCraft 0.21.0's
+Ctrl+S (schema 19; before it 0.16.0's in schema 17) of FilmCraft 0.6.0's save of the demo project
+it opened at start, so the spec runs on 0.21.0 and later (an older FilmCraft refuses schema 19), and
 `Main Edit.edl` 0.6.0's File > Export > EDL… of the same project, both kept as FilmCraft wrote
 them. `make-fixtures.mjs` derives `craftsuite-probe.fcproj` (stored name `Probe Title`, the marker
 `CRAFTSUITE-PROBE-fc01` as its project notes) and `old-schema.fcproj` (schema 15 as 0.6.0 wrote
-it, which differs only in `schema_version`, `generator` and `next_id`) from the former. The spec derives the other files it opens from these.
+it, which differs only in `schema_version`, `generator`, `next_id` and the sequences'
+`settings.display` that 0.21.0 adds) from the former. The spec derives the other files it opens from these.
 
 ## Upstream
 

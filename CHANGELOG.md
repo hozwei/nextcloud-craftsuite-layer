@@ -13,6 +13,31 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.7.4] - 2026-11-29
+
+The Craft releases of 2026-11-28 and 2026-11-29 are tested: DesignCraft 0.22.0, GridCraft
+0.20.0, DeckCraft 0.20.0, CADCraft 0.21.0, FilmCraft 0.21.0, EffectCraft 0.26.0 and SoundCraft
+0.21.0 (`apps.json`). The translators are unchanged apart from their version and a comment.
+LightCraft stays at 0.18.0: 0.22.0 still stops on raw photos
+([storytold/lightcraft#4017](https://github.com/storytold/lightcraft/issues/4017)).
+
+### Fixed
+
+- FilmCraft 0.21.0 and later: the fixtures are FilmCraft 0.21.0's save of the demo project in
+  schema 19 (before: 0.16.0's in schema 17), so the contract tests' first save is the document
+  again rather than FilmCraft's schema backup; `make-fixtures.mjs` and the old-schema test follow.
+  The tests run File > Export > EDL… and Selection as FilmCraft Project… through
+  `request('ui.menu.invoke')`, because `execute()` no longer opens a command's dialog
+  ([storytold/filmcraft#1540](https://github.com/storytold/filmcraft/issues/1540)). The
+  spec now runs on FilmCraft 0.21.0 and later.
+- GridCraft 0.20.0 and later: the tests press Escape before they edit a cell. A workbook that opens
+  with an info bar (VBA macros kept, ODS data-only import) left the keys with the bar, so the
+  edits of `macros.xlsm` and `data.ods` never reached the grid.
+- SoundCraft 0.21.0 and later: the test of a session SoundCraft cannot open uses a bundle with a
+  cut-off session, because SoundCraft now reads deflated bundles, which the test used before.
+- EffectCraft: the `saved-as` test may take 10 minutes; on a GitHub runner it took about the 6
+  minutes it had before.
+
 ## [0.7.3] - 2026-11-26
 
 The Craft releases of 2026-11-25 are tested: WordCraft 0.19.1 and DeckCraft 0.19.1
@@ -753,7 +778,9 @@ DeckCraft 0.6.1, FilmCraft 0.7.2, LightCraft 0.7.1 and EffectCraft 0.9.2 are the
 - Documentation: an index (`docs/README.md`), architecture, protocol, security, hosting,
   development, the Nextcloud app, and one page per Craft app.
 
-[Unreleased]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.7.2...main
+[Unreleased]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.7.4...main
+[0.7.4]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.7.3...v0.7.4
+[0.7.3]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.6.0...v0.7.0

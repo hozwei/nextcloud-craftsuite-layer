@@ -42,12 +42,13 @@
 // "Contract"). FilmCraft has no command palette; the steps use its keyboard shortcuts
 // (crates/engine/src/shortcut_presets.rs) and, for menu commands without one (File > Export >
 // EDL… and Selection as FilmCraft Project…) and for selecting an item in the Project panel, the
-// page's own automation API window.filmcraft, whose execute() runs a command the way its menu
-// item or click does (crates/ui-egui/src/control.rs, menus::invoke). Only the test tagged @ui
+// page's own automation API window.filmcraft: request('ui.menu.invoke') runs a command the way
+// its menu item does, execute() the way a click does (crates/ui-egui/src/control.rs; since 0.21.0
+// execute() never opens a command's dialog, storytold/filmcraft#1540, so the exports need the menu). Only the test tagged @ui
 // clicks with the pointer: a moved menu item fails it without the translator being at fault.
 //
-// The fixtures in fixtures/filmcraft/: 'FilmCraft Demo.fcproj' was saved by FilmCraft 0.16.0
-// (schema 17, the oldest version this spec runs on), 'Main Edit.edl' by 0.6.0; make-fixtures.mjs
+// The fixtures in fixtures/filmcraft/: 'FilmCraft Demo.fcproj' was saved by FilmCraft 0.21.0
+// (schema 19, the oldest version this spec runs on), 'Main Edit.edl' by 0.6.0; make-fixtures.mjs
 // derives craftsuite-probe.fcproj (stored name 'Probe Title', MARKER as its project notes) and
 // old-schema.fcproj (schema 15) from the former.
 
@@ -247,7 +248,7 @@ async function newProject(page: Page, app: Frame) {
 // A command of FilmCraft's menu, run the way its menu item runs it.
 async function menuCommand(app: Frame, command: string) {
   await test.step(`ui: run ${command} as its menu item does`, async () => {
-    const result = await app.evaluate((command) => (window as AppWindow).filmcraft!.execute(command, {})
+    const result = await app.evaluate((command) => (window as AppWindow).filmcraft!.request('ui.menu.invoke', { command })
       .then(() => 'ok', (e: Error) => e.message), command);
     expect(result, command).toBe('ok');
   });
@@ -678,7 +679,7 @@ test('saved-as: saves under other names, project files from elsewhere, and what 
     expect(backup.bytes.equals(OLD), 'the backup holds the opened bytes').toBe(true);
     const own = await hostSave(page, 2);
     expectDocument(own.save, 'old-schema.fcproj');
-    expect(fcproj(own.bytes), 'the project in the current schema').toMatchObject({ schema_version: 17, project: { name: 'old-schema' } });
+    expect(fcproj(own.bytes), 'the project in the current schema').toMatchObject({ schema_version: 19, project: { name: 'old-schema' } });
     expectNoDownloads(downloads);
   });
 

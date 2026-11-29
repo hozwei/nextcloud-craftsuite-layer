@@ -239,6 +239,11 @@ async function editCell(page: Page, app: Frame, titles: string[], row: number, t
   const from = titles.length;
 
   await test.step(`ui: type ${text} into A${row}`, async () => {
+    // Since 0.20.0 a workbook opened with an info bar (VBA macros kept, ODS data-only import)
+    // leaves the keys with the bar, not the grid: arrows and F2 did nothing. Escape hands them to
+    // the grid (the bar stays) and does nothing when the grid has them already.
+    await page.keyboard.press('Escape');
+    await appFrames(app, 2);
     await press(page, app, 'Control+Home');
     for (let i = 1; i < row; i++) await page.keyboard.press('ArrowDown');
     await page.keyboard.press('F2');

@@ -437,7 +437,9 @@ The steps use GridCraft's keyboard shortcuts (`ui-egui/src/ribbon.rs`, `shortcut
 cells with F2, the text and Enter. They wait for what the app shows: the window title reported on
 the console when a file opens and when a workbook first changes (see [Opening](#what-the-web-build-does)),
 and a settled picture after Escape closed the import message box, which would otherwise take the
-next keys. Export as PDF and as CSV are only in the File view (PDF also in Search Commands),
+next keys. Since 0.20.0 a workbook that opens with an info bar (VBA macros kept, ODS data-only
+import) leaves the keys with the bar: arrows and F2 do not reach the grid until Escape, which the
+cell edits therefore press first (the bar stays; Escape on the grid does nothing). Export as PDF and as CSV are only in the File view (PDF also in Search Commands),
 which only the pointer opens, so they are in the `ui` test; its click positions are in the `AT`
 table of the spec, measured on 0.6.1 at a 1400x900 viewport with the locale `en-US`, with the tab
 row the `language` test compares (measured on 0.5.0, unchanged in 0.6.1). When a new release

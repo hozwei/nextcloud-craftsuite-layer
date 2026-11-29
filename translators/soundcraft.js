@@ -18,7 +18,7 @@
  *  - A dropped *.scraftz or *.scraft (any case) opens as the session and replaces the open one
  *    without asking (web.rs handle(), engine/src/io.rs open_session_bytes); its path becomes
  *    '<sanitize_name(stem)>.scraftz', its stored name stays. MIDI files import as instrument tracks,
- *    every other file as audio. Bundles must be stored zips; the app reads no deflate.
+ *    every other file as audio. Up to 0.20 bundles had to be stored zips; 0.21.0 reads deflate too.
  *  - Every download goes through web.rs download(): a Blob behind an <a download> that is clicked
  *    and removed at once.
  *  - Save Session (Ctrl+S, Cmd+S where egui sees a Mac) of a session with a path writes

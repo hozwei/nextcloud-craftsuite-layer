@@ -48,15 +48,15 @@ opens them in the app ([docs/nextcloud-app.md](docs/nextcloud-app.md#new-files))
 | PdfCraft | 0.22.0 | `pdf` | none |
 | PhotoCraft | 0.23.1 | `psd` `psb` `pcraft` `tga` `png` `jpg` `jpeg` `webp` `gif` `bmp` `tif` `tiff` `ico` `heic` `heif` | `psd` `psb` `pcraft` `tga` |
 | VectorCraft | 0.24.1 | `vectorcraft` `drawcraft` `ai` `eps` `svgz` `dxf` `svg` `emf` `wmf` `pdf` | `vectorcraft` `drawcraft` `eps` `svgz` `dxf` |
-| DesignCraft | 0.21.1 | `designcraft` `idml` | `designcraft` `idml` |
+| DesignCraft | 0.22.0 | `designcraft` `idml` | `designcraft` `idml` |
 | WordCraft | 0.19.1 | `docx` `docm` `dotx` `dotm` `doc` `dot` `odt` `rtf` | none |
-| GridCraft | 0.19.1 | `xlsx` `xlsm` `ods` `csv` | none |
-| DeckCraft | 0.19.1 | `deckcraft` `pptx` `potx` `ppsx` | `deckcraft` |
-| CADCraft | 0.20.1 | `dxf` | `dxf` (instead of VectorCraft when both are set up) |
+| GridCraft | 0.20.0 | `xlsx` `xlsm` `ods` `csv` | none |
+| DeckCraft | 0.20.0 | `deckcraft` `pptx` `potx` `ppsx` | `deckcraft` |
+| CADCraft | 0.21.0 | `dxf` | `dxf` (instead of VectorCraft when both are set up) |
 | LightCraft | 0.18.0 | `dng` `cr2` `cr3` `nef` `nrw` `arw` `raf` `orf` `rw2` `rwl` `pef` `srw` `jpg` `jpeg` `png` `tif` `tiff` `webp` | the camera raw types |
-| FilmCraft | 0.20.1 | `fcproj` | `fcproj` |
-| EffectCraft | 0.25.1 | `ecproj` | `ecproj` |
-| SoundCraft | 0.20.1 | `scraftz` | `scraftz` |
+| FilmCraft | 0.21.0 | `fcproj` | `fcproj` |
+| EffectCraft | 0.26.0 | `ecproj` | `ecproj` |
+| SoundCraft | 0.21.0 | `scraftz` | `scraftz` |
 | FigCraft | 0.18.1 | `figcraft` | `figcraft` |
 | TextureCraft | 0.6.1 | `tcraft` | `tcraft` |
 | MaterialCraft | 0.4.1 | `mcraft` | `mcraft` |
@@ -107,7 +107,7 @@ The app is not in the Nextcloud App Store. Each
 | `SHA256SUMS` | The checksums of both |
 
 ```sh
-v=0.7.3
+v=0.7.4
 base=https://github.com/hozwei/nextcloud-craftsuite-layer/releases/download/v$v
 curl -fL --remote-name-all "$base/craftsuite_layer-$v.tar.gz" \
   "$base/craftsuite-layer-hosting-$v.tar.gz" "$base/SHA256SUMS"

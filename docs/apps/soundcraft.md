@@ -65,8 +65,9 @@ are to the `v0.7.0` tag; `web.rs` is `apps/soundcraft-web/src/web.rs`, the other
 - A session opens through `engine/src/io.rs` `open_session_bytes` (`:1240-1269`): bytes that start
   like a zip are a bundle, whose first top-level entry with the extension `scraft` is the session
   and whose other entries are its audio by path (`read_bundle`, at most 10,000 entries and 1 GiB);
-  anything else is read as the session's JSON, whose audio is then missing. The zip reader takes
-  stored entries only: a bundle that another program compressed with deflate does not open. A
+  anything else is read as the session's JSON, whose audio is then missing. Up to 0.20 the zip reader
+  took stored entries only, so a bundle that another program compressed with deflate did not
+  open; since 0.21.0 (the reader is now `craft_scraft_format` from storytold/craft-libs) it does. A
   session whose `format_version` is newer than 1 is refused. A session that does not open leaves
   the open one as it was, with a message in the status line.
 - An opened session replaces the open one without asking, also one with unsaved changes; only the
@@ -287,7 +288,7 @@ the empty session, and their saves would be new `Untitled.scraftz` files; the Vi
 player own them.
 
 The smallest session SoundCraft 0.6.1 and 0.7.0 open, for a "+ New" entry: a zip with one stored
-entry (compression method 0; deflate does not open), any name ending in `.scraft` at the top level,
+entry (compression method 0; deflate opens only since 0.21.0), any name ending in `.scraft` at the top level,
 holding the JSON SoundCraft 0.6.1 writes for its empty session (the save of a start with `?empty`,
 compact or pretty). Its `name` is what the dialogs propose until the first save; the first Ctrl+S,
 without an edit, saves it under the file's name as the document. Dropping fields with serde
@@ -310,7 +311,7 @@ to choose, so there is no `@language` test.
 | Test | What it checks |
 |---|---|
 | `contract` | An allowed host: the handshake with the served app version; `ready` once SoundCraft listens for drops on `canvas#soundcraft_canvas` (it has removed `#soundcraft_loading` by then); the frame address `?ack=…&result=…&empty`. The open of `craftsuite-probe.scraftz`: the Save shortcut (Ctrl+S in Chromium, Cmd+S in WebKit) saves the document under the opened name, a bundle with the fixture's session, comments and audio; after Select All the next Save is the document too, with every track selected. Nothing becomes a browser download, also not after the deadlines for the host's confirmation and result. The "+ New" blank (`blanks/blank.scraftz`): its first Ctrl+S, without an edit, is the document, a session `blank` without tracks or audio. Without WebGL2 and WebGPU (blocked in the frame) the host gets `the app registered no drop target` and no `ready`, and SoundCraft shows `SoundCraft failed to start: ...`. |
-| `exports` | Under a Mac user agent (SoundCraft's Search opens only with Cmd+Ctrl+S): File > Export > Selected Tracks as New Session… from Search, with the proposed name, is a new file under the opened name holding only the selected track, and Cmd+S after it the document. An opened `Untitled.scraftz` (the fixture under that name): Cmd+S is a new file. A deflated bundle SoundCraft cannot open: the empty session stays open (`empty`), and its save, through the name dialog, is a new `Untitled.scraftz` without tracks. A session with the opened name and other comments from the user's disk, through File > Open Session… (Cmd+O, the browser's file picker) and, in Chromium, dropped from the desktop: Cmd+S is a new file with that session. |
+| `exports` | Under a Mac user agent (SoundCraft's Search opens only with Cmd+Ctrl+S): File > Export > Selected Tracks as New Session… from Search, with the proposed name, is a new file under the opened name holding only the selected track, and Cmd+S after it the document. An opened `Untitled.scraftz` (the fixture under that name): Cmd+S is a new file. A bundle whose session JSON is cut off, which SoundCraft cannot open (up to 0.20 a deflated bundle served here): the empty session stays open (`empty`), and its save, through the name dialog, is a new `Untitled.scraftz` without tracks. A session with the opened name and other comments from the user's disk, through File > Open Session… (Cmd+O, the browser's file picker) and, in Chromium, dropped from the desktop: Cmd+S is a new file with that session. |
 | `ui` (`@ui`) | With the pointer: File > Save Session saves the document (one of two tracks selected); File > Export > Selected Tracks as New Session… and its dialog's OK arrive as a new file under the opened name; after Select All, File > Save Session is a new file. |
 
 A test with several scenarios (`exports`) runs each in a page of its own and reports every
@@ -350,5 +351,5 @@ origin, would replace drops and downloads. Worth reporting upstream as well: a s
 (an id or creation time kept by every save) or a mark of the writing version, which would tell the
 opened session from a new one and a file of a newer release from one of this release; a question
 before a dropped session replaces unsaved changes; the bundle's audio kept in its original format
-(or FLAC) instead of 32-bit float WAV; deflate in the bundle reader; `.scraftz` in the desktop app
+(or FLAC) instead of 32-bit float WAV; `.scraftz` in the desktop app
 and in the packaging's file types; and the out-of-date last paragraph of `HOSTING.md`.

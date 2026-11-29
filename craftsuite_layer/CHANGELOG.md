@@ -14,6 +14,15 @@ Each GitHub release takes its text from the section whose heading matches the ve
 
 ## [Unreleased]
 
+## [0.7.4] - 2026-11-29
+
+### Changed
+
+- No changes to the app. Released together with translators 0.7.4, which are tested with the
+  Craft releases of 2026-11-28 and 2026-11-29 (DesignCraft 0.22.0, GridCraft 0.20.0, DeckCraft
+  0.20.0, CADCraft 0.21.0, FilmCraft 0.21.0, EffectCraft 0.26.0 and SoundCraft 0.21.0, with test
+  fixes for FilmCraft, GridCraft, SoundCraft and EffectCraft).
+
 ## [0.7.3] - 2026-11-26
 
 ### Changed
