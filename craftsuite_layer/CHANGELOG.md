@@ -14,6 +14,27 @@ Each GitHub release takes its text from the section whose heading matches the ve
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-30
+
+### Removed
+
+- LightCraft. Files no longer offers "Open in LightCraft", a click on a camera raw no longer
+  opens it, and the settings page no longer lists it. Its settings (`lightcraft_url`,
+  `lightcraft_disabled`, `lightcraft_language`, `lightcraft_default_app`) are no longer read;
+  `occ config:app:delete craftsuite_layer <key>` removes them (Nextcloud logs a warning that the
+  app does not define the key, and deletes it).
+- The LightCraft icon on camera raws, and the file types the app added only for it: `cr3`, `nrw`,
+  `rwl` and `srw` as `image/x-dcraw`. The update takes them out of Nextcloud's
+  `config/mimetypemapping.json` and gives these files the type they have without the app
+  (`application/octet-stream`, unless the administrator or another app maps them), as disabling
+  the app does. To keep them as camera raws for other apps (Memories, raw previews), map them in
+  `config/mimetypemapping.json` and run `occ maintenance:mimetype:update-db --repair-filecache`.
+
+### Changed
+
+- An update takes back the file types that the new version no longer adds, and retypes their
+  files; before, only disabling the app did.
+
 ## [0.7.4] - 2026-11-29
 
 ### Changed

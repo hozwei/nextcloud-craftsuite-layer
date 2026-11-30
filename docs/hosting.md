@@ -41,27 +41,15 @@ https://craft.example.com/photocraft/
 - The address has no query (`?...`); the Nextcloud app refuses one. Several apps read their
   query as switches: PdfCraft 0.6.0's `?host=parent` would make it drop every save under a
   Nextcloud on another origin. The adapters set the switches their app needs themselves, such as
-  `store=memory&workers=0` for LightCraft, `empty`, `nosw` and `storage=memory` for EffectCraft
-  and `fresh` for FilmCraft.
+  `empty`, `nosw` and `storage=memory` for EffectCraft and `fresh` for FilmCraft.
 
 ## Files to serve
 
 Serve each web build's folder as it was unpacked. The pages load more than `index.html`, the
 JavaScript glue and the `.wasm`, all through relative URLs: FilmCraft loads `audio-worklet.js`
-at start, EffectCraft `worker.js`, `audio-worklet.js` and a script under `snippets/`, PhotoCraft
-(0.17.0 and later) the app from `app/`, with a snippet that the hosting must copy there first
-([Snippets a release lacks](#snippets-a-release-lacks)), and LightCraft its font
-`lightcraft_zh_hans.otf` (and `worker.js`, except with `workers=0`, which its adapter sets).
-
-The exception is LightCraft. Its release zip (0.6.0) also holds the leftovers of its Cargo build,
-which the page never loads and a hosting must not serve: `build/` (about 23 MB), `deps/` (about
-95 MB), `.fingerprint/`, the empty `incremental/` and `examples/`, and the files `.cargo-lock`,
-`.cargo-artifact-lock` and `.cargo-build-lock`. Remove them after unpacking. What remains is
-what to serve: `index.html`, `lightcraft_web.js`, `lightcraft_web_bg.wasm`, `worker.js` and
-`lightcraft_zh_hans.otf`, their `.br` and `.gz` copies if the server uses them, and the licences
-(`LICENSE-APACHE`, `LICENSE-MIT`, `NOTICE`, `OFL-*.txt`); `_headers` and `.htaccess` are sample
-server rules. The nginx template refuses hidden files (`.fingerprint/`, `.cargo-*lock`) but
-serves `build/` and `deps/` if they are there.
+at start, EffectCraft `worker.js`, `audio-worklet.js` and a script under `snippets/`, and
+PhotoCraft (0.17.0 and later) the app from `app/`, with a snippet that the hosting must copy
+there first ([Snippets a release lacks](#snippets-a-release-lacks)).
 
 ## Injecting the translator
 
@@ -97,8 +85,8 @@ real one: not one inside an HTML comment, and not a `<header>` tag):
   [Service workers](#service-workers)) and a snippet the release lacks (see
   [Snippets a release lacks](#snippets-a-release-lacks)). The integrity attributes in
   `index.html` stay valid, because the files they cover are unchanged.
-- Precompressed copies of a changed file (`index.html.gz`, `index.html.br`; LightCraft's release
-  ships both) would serve the old content. Compress after injecting; the injector writes a new
+- Precompressed copies of a changed file (`index.html.gz`, `index.html.br`) would serve the old
+  content. Compress after injecting; the injector writes a new
   `.gz` of each file it changes and removes a `.br`, which it cannot write.
 
 The test server does the same injection without the checksum, see `inject()` in
@@ -110,9 +98,8 @@ workers; the EffectCraft adapter keeps the frames from registering one.
 The translator reports `the app did not start in time` when the app has not started
 `data-startup-timeout` milliseconds after the page's `load` event (default 60000). The Trunk
 builds preload their `.wasm` with a `<link>` tag, which holds back `load` until it has arrived,
-so the default fits them. FilmCraft, LightCraft and EffectCraft have loaders of their own: a
-module script fetches the `.wasm` (LightCraft's also a 16.4 MB font), which does not hold back
-`load`, so the timer runs during the download. So does SoundCraft's Trunk page (0.6.1, 0.7.0),
+so the default fits them. FilmCraft and EffectCraft have loaders of their own: a module script
+fetches the `.wasm`, which does not hold back `load`, so the timer runs during the download. So does SoundCraft's Trunk page (0.6.1, 0.7.0),
 whose `load` comes before its `.wasm` has arrived. On a slow first load the host gets the error for
 an app that is still loading, and `ready` once it has started (the error is provisional, see
 [protocol.md](protocol.md#errors)).
@@ -120,8 +107,7 @@ an app that is still loading, and `ready` once it has started (the error is prov
 `inject-translator.sh --startup-timeout MS` writes `data-startup-timeout="MS"` on the `core.js`
 tag:
 
-- **LightCraft and EffectCraft: 180000** (3 minutes). A cold start of LightCraft 0.6.0 downloads
-  about 18 MB even with Brotli (the `.wasm` and the font), one of EffectCraft 0.8.0 its 60 MB
+- **EffectCraft: 180000** (3 minutes). A cold start of EffectCraft 0.8.0 downloads its 60 MB
   `.wasm` (17.9 MB with gzip): 60 seconds are too short below about 2.4 Mbit/s.
 - **FilmCraft: only if needed.** Its 43.5 MB `.wasm` (0.6.0) is 15.6 MB with gzip: served
   compressed, it fits into 60 seconds down to about 2 Mbit/s. Give it 180000 too if it is
@@ -210,11 +196,10 @@ with or without the layer. Another hosting does the same after unpacking, or ser
 | `*.wasm` | `Content-Type: application/wasm` | Browsers compile WebAssembly while downloading only with this type. |
 
 - Do not send `X-Frame-Options`. It cannot allow another origin, so it would block Nextcloud.
-- Compress `.wasm`, `.js`, `.html` and LightCraft's `.otf` font with gzip or Brotli. The `.wasm`
-  files of the tested releases have 15 to 60 MB; gzip at level 9 brings them to 30 to 40 % of
-  that, Brotli at quality 11 to less than 30 %. The files do not change within a release, so
-  compress them once when it is unpacked (with nginx: `gzip_static`) instead of on every
-  request. LightCraft's release already has `.gz` and `.br` copies.
+- Compress `.wasm`, `.js` and `.html` with gzip or Brotli. The `.wasm` files of the tested
+  releases have 15 to 60 MB; gzip at level 9 brings them to 30 to 40 % of that, Brotli at
+  quality 11 to less than 30 %. The files do not change within a release, so compress them once
+  when it is unpacked (with nginx: `gzip_static`) instead of on every request.
 - The apps need no `Cross-Origin-Opener-Policy` or `Cross-Origin-Embedder-Policy`.
 - Keep the Content-Security-Policy to `frame-ancestors` unless you test more. A `script-src`
   must allow the inline module script in `index.html` (which changes with every release) and
@@ -229,9 +214,9 @@ with or without the layer. Another hosting does the same after unpacking, or ser
   never deletes the copies, and it keeps snapshots of unsaved work there. In the integration
   nothing shows them (the adapter starts FilmCraft with `fresh`), but they stay in the browser
   profile. The header would delete them on every load of the page. The price: it clears the
-  storage of the whole origin, so also what the other apps on it keep in the browser (such as the
-  library LightCraft keeps for a direct visit) and the storage of FilmCraft pages open in other
-  tabs, and users who open FilmCraft directly lose its crash recovery. Consider it only for a
+  storage of the whole origin, so also what the other apps on it keep in the browser and the
+  storage of FilmCraft pages open in other tabs, and users who open FilmCraft directly lose its
+  crash recovery. Consider it only for a
   FilmCraft on an origin of its own.
 
 [`hosting/nginx/craft-apps.conf.template`](../hosting/nginx/craft-apps.conf.template) sends these
@@ -243,21 +228,20 @@ headers, with `frame-ancestors` from the same variable the injector reads. See a
 Only a file whose name changes with its content may be cached as `immutable`. The address of an
 app stays `/<app>/` from one release to the next (switching a symbolic link to a new release
 folder changes nothing a browser sees), so to a browser every update happens in place.
-FilmCraft, LightCraft and EffectCraft use the same file names in every release:
+FilmCraft and EffectCraft use the same file names in every release:
 
 - FilmCraft: `filmcraft_web.js`, `filmcraft_web_bg.wasm`, `audio-worklet.js`
-- LightCraft: `lightcraft_web.js`, `lightcraft_web_bg.wasm`, `worker.js`
 - EffectCraft: `effectcraft_web.js`, `effectcraft_web_bg.wasm`, `worker.js`, `audio-worklet.js`,
   `sw.js`
 
 With `immutable` and a year's `max-age`, browsers would keep the old glue and `.wasm` for up to a
 year after an update while they load the new `index.html`: the app would fail to start, or keep
 running the old version. FilmCraft 0.6.0's own `_headers` file still asks for `immutable` on every
-`*.js` and `*.wasm`; those of LightCraft and EffectCraft ask for `no-cache`. `no-cache` costs one
+`*.js` and `*.wasm`; EffectCraft's asks for `no-cache`. `no-cache` costs one
 conditional request per file and load, answered with `304 Not Modified` while the file is
 unchanged.
 
-The other eight apps are Trunk builds. Trunk appends a hash of the content to the names of the
+The other apps are Trunk builds. Trunk appends a hash of the content to the names of the
 JavaScript glue and the `.wasm`: a `-` and up to 16 hex digits before `.js` or `_bg.wasm`. It
 drops leading zeros, so a hash can be shorter (VectorCraft 0.9.0's has 15 digits). The nginx
 template gives `immutable` to names that match `-[0-9a-f]{8,16}(_bg)?\.(js|wasm)$` and `no-cache`
@@ -287,8 +271,8 @@ An updater should:
 2. Download `<app>-web-<version>.zip` and `SHA256SUMS.txt` from
    `https://github.com/storytold/<app>/releases/download/v<version>/`, check the checksum, and
    check that the archive contains only `<app>-web-<version>/`.
-3. Unpack into a new directory per version and remove what must not be served (LightCraft's
-   Cargo leftovers, see [Files to serve](#files-to-serve)). Add the translator with
+3. Unpack into a new directory per version (see [Files to serve](#files-to-serve)). Add the
+   translator with
    `inject-translator.sh`, with the app's startup timeout from the updater's configuration (see
    [Startup timeout](#startup-timeout); the app list recommends one where the default is too
    short); its exit code says whether the release can be switched
@@ -432,14 +416,14 @@ either, with the address for all apps; [nextcloud-app.md](nextcloud-app.md#confi
 {
   "format": 1,
   "apps": {
-    "lightcraft": {
-      "name": "LightCraft",
-      "repo": "storytold/lightcraft",
-      "description": { "en": "Develop and export photos and camera raws", "de": "Fotos und Kamera-RAWs entwickeln und exportieren" },
-      "color": "#f2a516",
+    "effectcraft": {
+      "name": "EffectCraft",
+      "repo": "storytold/effectcraft",
+      "description": { "en": "Create animations and visual effects", "de": "Animationen und visuelle Effekte gestalten" },
+      "color": "#e0368f",
       "startupTimeout": 180000,
-      "minVersion": "0.6.0",
-      "tested": "0.8.0"
+      "minVersion": "0.8.0",
+      "tested": "0.26.0"
     }
   }
 }
@@ -500,11 +484,9 @@ page frames the app, so:
 - [ ] Injector and translators from one release of this repository, pinned or followed as in
   [Following the layer's releases](#following-the-layers-releases), checked against its
   `SHA256SUMS`
-- [ ] Only the files the apps need: no Cargo leftovers from LightCraft's release (`build/`,
-  `deps/`, ...)
 - [ ] `index.html` starts its `<head>` with the two script tags (`inject-translator.sh --check`
   exits 0)
-- [ ] `--startup-timeout 180000` for LightCraft and EffectCraft, the same on every run
+- [ ] `--startup-timeout 180000` for EffectCraft, the same on every run
 - [ ] A service worker the build ships (EffectCraft's `sw.js`) is replaced by one that removes
   itself (`inject-translator.sh` does it; `--check` reports one that is still the app's own)
 - [ ] PhotoCraft 0.17.0 and later: `app/snippets/` has the snippet the app's glue imports
@@ -513,8 +495,8 @@ page frames the app, so:
 - [ ] `data-allowed-origins` and `frame-ancestors` list the same Nextcloud origins
 - [ ] No `X-Frame-Options`
 - [ ] `immutable` only on `*.js` and `*.wasm` with a content hash in the name; `no-cache` on
-  everything else (`index.html`, `sw.js`, `craftsuite-layer/`, the unhashed files of FilmCraft,
-  LightCraft and EffectCraft); `application/wasm` on `.wasm`
+  everything else (`index.html`, `sw.js`, `craftsuite-layer/`, the unhashed files of FilmCraft
+  and EffectCraft); `application/wasm` on `.wasm`
 - [ ] Behind a sign-in: the session cookie reaches the framed app, and the sign-in page sends
   `frame-ancestors`
 - [ ] Opened directly (not framed), the app works as usual; the translator is inactive

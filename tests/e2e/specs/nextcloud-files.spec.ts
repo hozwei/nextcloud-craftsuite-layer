@@ -74,9 +74,9 @@ const CRAFT = `http://127.0.0.2:${Number(process.env.CRAFTSUITE_PORT_BASE || 870
 // CraftApps::APPS): the settings test restores them all.
 const APPS = Object.keys((JSON.parse(readFileSync(new URL('../../../apps.json', import.meta.url), 'utf8')) as { apps: object }).apps);
 // The apps the settings let start in a chosen language (CraftApps::APPS 'languages').
-const LANGUAGE_APPS = ['pdfcraft', 'photocraft', 'vectorcraft', 'gridcraft', 'cadcraft', 'lightcraft', 'filmcraft', 'effectcraft', 'figcraft', 'texturecraft', 'materialcraft'];
+const LANGUAGE_APPS = ['pdfcraft', 'photocraft', 'vectorcraft', 'gridcraft', 'cadcraft', 'filmcraft', 'effectcraft', 'figcraft', 'texturecraft', 'materialcraft'];
 // The apps that can be made the default app for all their types (CraftApps::sharedExtensions()).
-const DEFAULT_APPS = ['pdfcraft', 'photocraft', 'vectorcraft', 'wordcraft', 'gridcraft', 'deckcraft', 'lightcraft'];
+const DEFAULT_APPS = ['pdfcraft', 'photocraft', 'vectorcraft', 'wordcraft', 'gridcraft', 'deckcraft'];
 const SETTINGS = `${NC}/index.php/settings/admin/craftsuite_layer`;
 
 test.setTimeout(180_000);

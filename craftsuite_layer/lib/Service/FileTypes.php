@@ -27,20 +27,21 @@ use Psr\Log\LoggerInterface;
  * config/mimetypealiases.json: everyone who gets no Craft icon sees them as before. It adds only
  * keys that nothing else defines (except eps, see MAPPINGS), notes in its own configuration what
  * it added, and takes back what is still unchanged when the app is disabled (the uninstall repair
- * step, which Nextcloud runs on every disable). Both files are kept across server updates.
+ * step, which Nextcloud runs on every disable), and on an update what MAPPINGS no longer has. Both
+ * files are kept across server updates.
  *
- * Files that exist already get the new type in one pass over the file cache; on disable they get
- * back the type Nextcloud would give them without these entries.
+ * Files that exist already get the new type in one pass over the file cache; on disable, and for
+ * an entry an update takes back, they get back the type Nextcloud would give them without it.
  */
 class FileTypes {
 	/**
 	 * Extension => [MIME type, the type to send instead for downloads or null]: the extensions a
 	 * Craft app opens that Nextcloud 34 and 35 store as application/octet-stream, typed as the
-	 * apps' own packaging or the registries (IANA, freedesktop.org) name them. Camera raws join
-	 * image/x-dcraw like the raws Nextcloud knows, so Memories and raw previews treat them alike.
-	 * eps is the one type Nextcloud has: it shares application/postscript with .ps, which no Craft
-	 * app opens, so .eps gets freedesktop.org's own image/x-eps. .dotm (WordCraft) gets its Office
-	 * type, which Nextcloud already shows with its document icon.
+	 * apps' own packaging or the registries (IANA, freedesktop.org) name them. eps is the one type
+	 * Nextcloud has: it shares application/postscript with .ps, which no Craft app opens, so .eps
+	 * gets freedesktop.org's own image/x-eps. .dotm (WordCraft) gets its Office type, which
+	 * Nextcloud already shows with its document icon. An entry taken out here is taken back on the
+	 * next update (registerLocked()), as the camera raws cr3, nrw, rwl and srw were with LightCraft.
 	 */
 	public const MAPPINGS = [
 		'psb' => ['application/x-photoshop', null],
@@ -55,10 +56,6 @@ class FileTypes {
 		'designcraft' => ['application/vnd.designcraft+zip', null],
 		'idml' => ['application/vnd.adobe.indesign-idml-package', null],
 		'deckcraft' => ['application/x-deckcraft', null],
-		'cr3' => ['image/x-dcraw', null],
-		'nrw' => ['image/x-dcraw', null],
-		'rwl' => ['image/x-dcraw', null],
-		'srw' => ['image/x-dcraw', null],
 		'fcproj' => ['application/x-filmcraft', null],
 		'ecproj' => ['application/x-effectcraft', null],
 		// SoundCraft's packaging names this type for its session file (.scraft); the browser's
@@ -106,8 +103,9 @@ class FileTypes {
 	}
 
 	/**
-	 * Adds the mappings and aliases nothing else defines, keeps those added before, and gives
-	 * existing files the new types. Runs on every enable and app update (repair steps).
+	 * Adds the mappings and aliases nothing else defines, keeps those added before, takes back
+	 * those added before that are no longer wanted, and gives existing files the types that follow.
+	 * Runs on every enable and app update (repair steps).
 	 *
 	 * @return string what was done, for the repair step's output
 	 */
@@ -137,9 +135,13 @@ class FileTypes {
 		}
 		[$now, $ok] = $this->write($owned, $wantMappings, $wantAliases);
 		$this->setOwned($now);
-		$types = array_map(fn (array $value) => $value[0], $now['mappings']);
+		// A mapping this app added before and no longer owns (one an update took out of MAPPINGS):
+		// its files get the type they have without it, as on a disable.
+		$dropped = array_diff_key($owned['mappings'], $now['mappings']);
+		$types = array_map(fn (array $value) => $value[0], $now['mappings']) + $this->typesWithout($dropped, $mappings);
 		$changed = $this->retype($types);
-		return $ok ? sprintf('%d file types registered, %d existing files retyped.', count($now['mappings']), $changed)
+		return $ok ? sprintf('%d file types registered%s, %d existing files retyped.', count($now['mappings']),
+			$dropped === [] ? '' : sprintf(' (%d taken back)', count($dropped)), $changed)
 			: 'Nextcloud\'s config folder cannot be written (see the log): the Craft file types are registered only in part, if at all.';
 	}
 
@@ -157,26 +159,40 @@ class FileTypes {
 		if ($owned['mappings'] === [] && $owned['aliases'] === []) {
 			return 'No Craft file types to remove.';
 		}
-		// What the extensions are without this app's entries: another app's own registration (it
-		// differs from ours in Nextcloud's list), else the administrator's or Nextcloud's default,
-		// else nothing. The files get those types first: should that fail, the entries stay, and the
-		// files keep types Nextcloud still knows.
-		$mappings = $this->detector->getAllMappings();
-		$defaults = $this->readJson(\OC::$SERVERROOT . '/resources/config/mimetypemapping.dist.json') ?? [];
-		$config = $this->readJson($this->configPath('mimetypemapping.json')) ?? [];
-		$types = [];
-		foreach ($owned['mappings'] as $ext => $ours) {
-			$current = $mappings[$ext] ?? null;
-			$other = $current !== null && !self::sameMapping($current, $ours) ? $current[0] : null;
-			$admin = isset($config[$ext]) && $config[$ext] != self::stored($ours) ? $config[$ext][0] ?? null : null;
-			$fallback = $admin ?? $defaults[$ext][0] ?? null;
-			$types[(string)$ext] = (string)($other ?? (is_string($fallback) ? $fallback : 'application/octet-stream'));
-		}
-		$changed = $this->retype($types);
+		// The files get the types they have without this app's entries first: should that fail, the
+		// entries stay, and the files keep types Nextcloud still knows.
+		$changed = $this->retype($this->typesWithout($owned['mappings'], $this->detector->getAllMappings()));
 		[$now, $ok] = $this->write($owned, [], []);
 		$this->setOwned($now);
 		return $ok ? sprintf('Craft file types removed, %d files retyped.', $changed)
 			: sprintf('%d files retyped, but Nextcloud\'s config folder cannot be written (see the log): Craft file types stay registered.', $changed);
+	}
+
+	/**
+	 * What the extensions of $ours (mappings this app added) are without this app's entries:
+	 * another app's own registration (it differs from ours in Nextcloud's list $mappings), else the
+	 * administrator's (in config/mimetypemapping.json, differing from ours) or Nextcloud's default,
+	 * else nothing (application/octet-stream).
+	 *
+	 * @param array<string, array{0: string, 1: ?string}> $ours
+	 * @param array<array-key, mixed> $mappings Nextcloud's mappings (IMimeTypeDetector::getAllMappings())
+	 * @return array<string, string> extension => MIME type
+	 */
+	private function typesWithout(array $ours, array $mappings): array {
+		if ($ours === []) {
+			return [];
+		}
+		$defaults = $this->readJson(\OC::$SERVERROOT . '/resources/config/mimetypemapping.dist.json') ?? [];
+		$config = $this->readJson($this->configPath('mimetypemapping.json')) ?? [];
+		$types = [];
+		foreach ($ours as $ext => $value) {
+			$current = $mappings[$ext] ?? null;
+			$other = $current !== null && !self::sameMapping($current, $value) ? $current[0] : null;
+			$admin = isset($config[$ext]) && $config[$ext] != self::stored($value) ? $config[$ext][0] ?? null : null;
+			$fallback = $admin ?? $defaults[$ext][0] ?? null;
+			$types[(string)$ext] = (string)($other ?? (is_string($fallback) ? $fallback : 'application/octet-stream'));
+		}
+		return $types;
 	}
 
 	/**

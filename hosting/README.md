@@ -75,7 +75,7 @@ What it does with the folder (the one that holds the app's `index.html`):
 | `-o`, `--allowed-origins` | The Nextcloud origins allowed to frame the app, separated by spaces. Default: `$CRAFTSUITE_ALLOWED_ORIGINS`. |
 | `-a`, `--app` | The app id, such as `pdfcraft`: its adapter is `translators/<app>.js`. The apps the layer has adapters for are in `apps.json` ([docs/hosting.md](../docs/hosting.md#the-app-list)). Default: from a folder named `<app>-web-<version>`, as in the upstream archives. |
 | `-V`, `--app-version` | The version served, reported to Nextcloud in `ready`. Default: from the folder name. |
-| `--startup-timeout` | Milliseconds (1 to 2147483647) after the page's `load` event for the app to start, written as `data-startup-timeout`; without it the translator's default of 60000 applies. 180000 for LightCraft and EffectCraft, see below. |
+| `--startup-timeout` | Milliseconds (1 to 2147483647) after the page's `load` event for the app to start, written as `data-startup-timeout`; without it the translator's default of 60000 applies. 180000 for EffectCraft, see below. |
 | `-t`, `--translators` | Folder with `core.js` and the adapters. Default: `$CRAFTSUITE_TRANSLATORS`, else `../translators` next to the script. |
 | `-c`, `--check` | Change nothing; exit 0 if the folder is up to date, 1 if not. For monitoring. |
 | `-r`, `--remove` | Remove the tags again and put back the app's own `sw.js` from `craftsuite-layer/sw.js.orig`; the app then works as without the layer. `craftsuite-layer/` and copied snippets (step 5, the app needs them) stay in place. On a folder not named `<app>-web-<version>` (a served `www/<app>`, for example), give `--app` too; the version is not needed. |
@@ -93,12 +93,11 @@ becomes `https://cloud.example.com`. Separate them with spaces: the same list go
 server's `frame-ancestors`, where commas are not allowed (the script accepts commas, with a
 warning).
 
-**Startup timeout.** FilmCraft, LightCraft and EffectCraft fetch their large `.wasm` (LightCraft
-also a 16 MB font) from a module script, which does not hold back the page's `load` event, so the
-translator's startup timer (60 s from `load`) runs during the download. On a slow first load the
-host then reports `the app did not start in time` for an app that is still loading, and `ready`
-once it has started. Pass `--startup-timeout 180000` for `lightcraft` and `effectcraft`; FilmCraft
-needs it only when its `.wasm` is served uncompressed or for users on slow connections, and
+**Startup timeout.** FilmCraft and EffectCraft fetch their large `.wasm` from a module script,
+which does not hold back the page's `load` event, so the translator's startup timer (60 s from
+`load`) runs during the download. On a slow first load the host then reports `the app did not
+start in time` for an app that is still loading, and `ready` once it has started. Pass
+`--startup-timeout 180000` for `effectcraft`; FilmCraft needs it only when its `.wasm` is served uncompressed or for users on slow connections, and
 PhotoCraft 0.17.0 and later, which download the app after their start, only for users below about
 2 Mbit/s
 ([docs/hosting.md](../docs/hosting.md#startup-timeout)). The script has no per-app defaults.
@@ -150,7 +149,7 @@ repository: one pinned in its configuration, moving to a newer one deliberately 
 # Once per layer version: the bundle unpacks to craftsuite-layer-hosting-<version>/, with
 # hosting/ and translators/ side by side, so the script finds the translators by itself, and
 # apps.json, the apps this release supports (docs/hosting.md#the-app-list).
-layer_version=0.7.4
+layer_version=0.8.0
 base=https://github.com/hozwei/nextcloud-craftsuite-layer/releases/download/v$layer_version
 cd /opt
 curl -fL --remote-name-all "$base/craftsuite-layer-hosting-$layer_version.tar.gz" "$base/SHA256SUMS"
@@ -162,20 +161,14 @@ layer=/opt/craftsuite-layer-hosting-$layer_version
 The `grep` picks the bundle's line from `SHA256SUMS`, which also lists the Nextcloud app; it
 works with BusyBox's `sha256sum` too, which has no `--ignore-missing`.
 
-For each new Craft app release the order matters: verify, unpack, remove what must not be
-served, inject, compress, switch.
+For each new Craft app release the order matters: verify, unpack, inject, compress, switch.
 
 ```sh
 # The archive's checksum is verified and it is unpacked to "$dir", which is not served yet.
-# LightCraft's release also holds the leftovers of its Cargo build (docs/hosting.md#files-to-serve).
-if [ "$app" = lightcraft ]; then
-  rm -rf "$dir/build" "$dir/deps" "$dir/incremental" "$dir/examples" "$dir/.fingerprint" \
-    "$dir/.cargo-lock" "$dir/.cargo-artifact-lock" "$dir/.cargo-build-lock"
-fi
 # The startup timeout of each app, from the updater's configuration; the same on every run
 # (docs/hosting.md#startup-timeout). "$layer/apps.json" recommends one per app (startupTimeout).
 case $app in
-  lightcraft | effectcraft) startup=180000 ;;
+  effectcraft) startup=180000 ;;
   *) startup= ;;
 esac
 if sh "$layer/hosting/inject-translator.sh" -q \
@@ -190,8 +183,7 @@ else
     exit 1   # keep serving the previous version
   fi
 fi
-find "$dir" -type f \( -name '*.wasm' -o -name '*.js' -o -name '*.html' -o -name '*.otf' \) \
-  -exec gzip -9 -k -f {} \;
+find "$dir" -type f \( -name '*.wasm' -o -name '*.js' -o -name '*.html' \) -exec gzip -9 -k -f {} \;
 # Then switch to "$dir" in one step (rename a symbolic link) and keep the previous version.
 ```
 
@@ -217,8 +209,8 @@ with:
 - `public, max-age=31536000, immutable` only for `*.js` and `*.wasm` whose names end in Trunk's
   content hash (`-[0-9a-f]{8,16}(_bg)?\.(js|wasm)$`, such as
   `pdfcraft-web-9fbc20856b2df0f8_bg.wasm`), `Cache-Control: no-cache` for everything else:
-  `index.html`, `sw.js`, `craftsuite-layer/`, and the JavaScript and WebAssembly of FilmCraft,
-  LightCraft and EffectCraft, whose names stay the same from one release to the next
+  `index.html`, `sw.js`, `craftsuite-layer/`, and the JavaScript and WebAssembly of FilmCraft
+  and EffectCraft, whose names stay the same from one release to the next
   (`effectcraft_web.js`, `worker.js`, ...). An `immutable` cache would keep their old versions
   for a year after an update under the same `/<app>/` path
   ([docs/hosting.md](../docs/hosting.md#caching));
@@ -229,8 +221,8 @@ with:
 
 A `location` with its own `add_header` lines drops those of the outer blocks, so each location
 repeats them. Behind a sign-in, use `private` instead of `public` in `Cache-Control`. The
-template serves every file in an app's folder: remove LightCraft's Cargo leftovers first
-(see [In a release updater](#in-a-release-updater)). nginx 1.26 and 1.30 accept it
+template serves every file in an app's folder
+([docs/hosting.md](../docs/hosting.md#files-to-serve)). nginx 1.26 and 1.30 accept it
 (`nginx -t`); it is not tested in CI.
 
 ## Compose
@@ -241,7 +233,7 @@ template serves every file in an app's folder: remove LightCraft's Cargo leftove
 with `pdfcraft-web-0.6.0/` injected next to the bundle as in the repository's README:
 
 ```sh
-cd craftsuite-layer-hosting-0.7.4/hosting
+cd craftsuite-layer-hosting-0.8.0/hosting
 cp compose.example.yaml compose.yaml
 mkdir -p www/releases
 mv ../../pdfcraft-web-0.6.0 www/releases/

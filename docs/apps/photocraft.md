@@ -234,8 +234,8 @@ PhotoCraft for `psd`, `psb`, `pcraft`, `tga`, `png`, `jpg`, `jpeg`, `webp`, `gif
 `pcraft` and `tga`, which no common Nextcloud app opens; the Viewer opens `png`, `jpeg`, `gif`,
 `bmp`, `webp` and `ico`, and `heic`, `heif` and `tiff` when their preview providers are enabled.
 An administrator can make PhotoCraft the default app ([nextcloud-app.md](../nextcloud-app.md#configuring)):
-then a click opens all these pictures in PhotoCraft instead of the Viewer, also the `jpg`, `png`,
-`tif` and `webp` that LightCraft offers. The app matches by extension, so types without a Nextcloud MIME type of their own (`psb`,
+then a click opens all these pictures in PhotoCraft instead of the Viewer. The app matches by
+extension, so types without a Nextcloud MIME type of their own (`psb`,
 `pcraft`: `application/octet-stream`) need no mapping for that; for the PhotoCraft icon in Files
 it registers `application/x-photoshop` for `psb` and `application/x-photocraft` for `pcraft`
 ([nextcloud-app.md](../nextcloud-app.md#file-type-icons)). Left out on purpose: `pdn` (every save

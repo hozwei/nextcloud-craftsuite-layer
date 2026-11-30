@@ -33,8 +33,7 @@ use Psr\Log\LoggerInterface;
 class NewFiles {
 	/**
 	 * App => the format of its new files: the extension, the MIME type the user's own templates
-	 * must have, and the aspect ratio of their previews in the template picker. LightCraft has no
-	 * entry: it develops photos, it does not make new ones.
+	 * must have, and the aspect ratio of their previews in the template picker.
 	 */
 	public const FORMATS = [
 		'pdfcraft' => ['ext' => 'pdf', 'mime' => 'application/pdf', 'ratio' => 21 / 29.7],

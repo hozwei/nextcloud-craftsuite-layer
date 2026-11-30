@@ -26,13 +26,13 @@ The app is not in the Nextcloud App Store. Each
 `craftsuite_layer-<version>.tar.gz`, with the checksums in `SHA256SUMS`. Both are plain
 downloads from
 `https://github.com/hozwei/nextcloud-craftsuite-layer/releases/download/v<version>/<asset>`.
-For version 0.7.4:
+For version 0.8.0:
 
 ```sh
-v=0.7.4
+v=0.8.0
 base=https://github.com/hozwei/nextcloud-craftsuite-layer/releases/download/v$v
 curl -fL --remote-name-all "$base/craftsuite_layer-$v.tar.gz" "$base/SHA256SUMS"
-sha256sum -c --ignore-missing SHA256SUMS      # craftsuite_layer-0.7.4.tar.gz: OK
+sha256sum -c --ignore-missing SHA256SUMS      # craftsuite_layer-0.8.0.tar.gz: OK
 ```
 
 `--ignore-missing` skips the line of the hosting bundle, which `SHA256SUMS` lists too. The
@@ -152,7 +152,6 @@ app's languages as a BCP 47 tag:
 | VectorCraft | `en` `cs` `de` `es` `fr` `it` `ja` `pt-BR` `ru` `uk` |
 | GridCraft | `en` `es` `pt-BR` `ru` |
 | CADCraft | `en` `cs` `de` `es` `fr` `pt-BR` `ru` `uk` |
-| LightCraft | `en` `de` `es` `fr` `ja` `pt-BR` `ru` `uk` `zh-Hans` `zh-Hant` |
 | FilmCraft | `en` `de` `es` `fr` `ja` `pt-BR` `ru` `uk` |
 | EffectCraft | `en` `es` `pt-BR` `uk` |
 | FigCraft | `en` `cs` `de` `es` `es-419` `fi` `fr` `id` `it` `ka` `nl` `pl` `pt-BR` `ru` `sv` `tr` `vi` |
@@ -178,7 +177,7 @@ so it needs translator 0.3.0 or later in the hosting; an older one ignores it.
 app in Nextcloud opens (see [Files](#files)): a `.docx` stays with Nextcloud Office, ONLYOFFICE or
 Euro-Office, a PDF with the PDF viewer, a PNG with the Viewer. Made the default app, a Craft app
 takes the click on all its types. The settings page has a tick for the apps with such types
-(PdfCraft, PhotoCraft, VectorCraft, WordCraft, GridCraft, DeckCraft, LightCraft); the others show
+(PdfCraft, PhotoCraft, VectorCraft, WordCraft, GridCraft, DeckCraft); the others show
 "Always", since only Craft apps open their types. The keys are `<app>_default_app`:
 
 ```sh
@@ -196,8 +195,7 @@ occ config:app:delete craftsuite_layer wordcraft_default_app             # as be
   an address: a `.dxf` opens in CADCraft even when VectorCraft is the default app. Where two
   default apps open the same type, the click goes to the one listed first on the settings page
   (the order of `CraftApps::APPS`, unless `CraftApps::PREFERRED` names an app for the type):
-  PdfCraft before VectorCraft for a PDF, PhotoCraft before LightCraft for a JPEG, PNG, TIFF or
-  WebP.
+  PdfCraft before VectorCraft for a PDF.
 - **Where it applies:** Files in the browser, for the users the app is enabled for: a click in the
   list or grid, and links Files opens by itself (search results, notifications), which ask first
   ([the editor page](#the-editor-page)). In Recent and Search, Files first goes to the file's
@@ -269,7 +267,6 @@ on the file does; as the default app (see [Configuring](#configuring)), for all 
 | GridCraft | `xlsx`, `xlsm`, `ods`, `csv` | none |
 | DeckCraft | `deckcraft`, `pptx`, `potx`, `ppsx` | `deckcraft` |
 | CADCraft | `dxf` | `dxf` |
-| LightCraft | `dng`, `cr2`, `cr3`, `nef`, `nrw`, `arw`, `raf`, `orf`, `rw2`, `rwl`, `pef`, `srw`, `jpg`, `jpeg`, `png`, `tif`, `tiff`, `webp` | `dng`, `cr2`, `cr3`, `nef`, `nrw`, `arw`, `raf`, `orf`, `rw2`, `rwl`, `pef`, `srw` |
 | FilmCraft | `fcproj` | `fcproj` |
 | EffectCraft | `ecproj` | `ecproj` |
 | SoundCraft | `scraftz` | `scraftz` |
@@ -287,7 +284,7 @@ on the file does; as the default app (see [Configuring](#configuring)), for all 
   is in the menu only. Office files stay with Nextcloud Office, ONLYOFFICE or Euro-Office where
   they are installed (and `.csv` with Text), so WordCraft and GridCraft are in the menu only, and
   DeckCraft for PowerPoint files. A file can show several entries, such as "Open in PdfCraft" and
-  "Open in VectorCraft" for a PDF, or PhotoCraft and LightCraft for a JPEG.
+  "Open in VectorCraft" for a PDF.
 - **One app per click.** Where two apps have the same type as their click type (CADCraft and
   VectorCraft for `.dxf`), the click goes to CADCraft when both have an address, and to the one
   with an address otherwise; the other keeps its menu entry. A type that is an app's own goes to
@@ -297,7 +294,7 @@ on the file does; as the default app (see [Configuring](#configuring)), for all 
   [PdfCraft](apps/pdfcraft.md), [PhotoCraft](apps/photocraft.md#file-types),
   [VectorCraft](apps/vectorcraft.md#file-types), [DesignCraft](apps/designcraft.md#file-types),
   [WordCraft](apps/wordcraft.md), [GridCraft](apps/gridcraft.md), [DeckCraft](apps/deckcraft.md),
-  [CADCraft](apps/cadcraft.md), [LightCraft](apps/lightcraft.md), [FilmCraft](apps/filmcraft.md),
+  [CADCraft](apps/cadcraft.md), [FilmCraft](apps/filmcraft.md),
   [EffectCraft](apps/effectcraft.md), [SoundCraft](apps/soundcraft.md#file-types),
   [FigCraft](apps/figcraft.md#file-types), [TextureCraft](apps/texturecraft.md#file-types),
   [MaterialCraft](apps/materialcraft.md#file-types). The lists live
@@ -329,7 +326,6 @@ belongs to:
 | DesignCraft | `designcraft`, `idml` |
 | DeckCraft | `deckcraft` |
 | CADCraft | `dxf` |
-| LightCraft | the camera raws (`dng`, `cr2`, `cr3`, `nef`, `nrw`, `arw`, `raf`, `orf`, `rw2`, `rwl`, `pef`, `srw`) |
 | FilmCraft | `fcproj` |
 | EffectCraft | `ecproj` |
 | SoundCraft | `scraftz` |
@@ -347,10 +343,8 @@ or a PSD where the administrator enabled Nextcloud's Photoshop previews) shows t
   within Files), in the file pickers, for versions, on public share pages and in the Dashboard's
   Favorite files widget. Unified search, Activity, Recommended files (on the Dashboard and in
   Files) and Talk show Nextcloud's icons: they take theirs elsewhere.
-- **By type, not by extension.** Nextcloud picks an icon by a file's MIME type. Camera raws share
-  one type, `image/x-dcraw`, so the LightCraft icon also shows on the raw formats LightCraft is
-  not offered for (`dcr`, `erf`, `iiq`, `k25`, `kdc`, `mef`, `sr2`, `srf`, `xrf`), and `.ai`,
-  which the PDF viewer opens on a click, shows the VectorCraft icon of its menu entry.
+- **By type, not by extension.** Nextcloud picks an icon by a file's MIME type, so `.ai`, which
+  the PDF viewer opens on a click, shows the VectorCraft icon of its menu entry.
 - **New file types.** Nextcloud 34 and 35 store `application/octet-stream` for most of these
   extensions, so they could not get an icon of their own. The app therefore adds MIME types for
   them to Nextcloud's `config/mimetypemapping.json`, as Nextcloud's Maps app does for its types:
@@ -367,15 +361,18 @@ or a PSD where the administrator enabled Nextcloud's Photoshop previews) shows t
   | `designcraft` | `application/vnd.designcraft+zip` |
   | `idml` | `application/vnd.adobe.indesign-idml-package` |
   | `deckcraft` | `application/x-deckcraft` |
-  | `cr3`, `nrw`, `rwl`, `srw` | `image/x-dcraw` (as the other raws) |
   | `fcproj` | `application/x-filmcraft` |
   | `ecproj` | `application/x-effectcraft` |
+  | `scraftz` | `application/x-soundcraft-session` |
+  | `figcraft` | `application/x-figcraft` |
+  | `tcraft` | `application/x-texturecraft` |
+  | `mcraft` | `application/x-materialcraft` |
   | `dotm` | `application/vnd.ms-word.template.macroEnabled.12` (WordCraft; Nextcloud shows its document icon, like for `.docm`) |
 
   For the new `application/*` types it adds Nextcloud's plain file icon as their alias to
   `config/mimetypealiases.json`, so that users without the Craft icons see these files as before.
   Both files apply to all users and survive server updates. So for everyone: `.dxf`, `.svgz`,
-  `.wmf`, `.psb` and the raws above change from Nextcloud's plain file icon to its image icon and
+  `.wmf` and `.psb` change from Nextcloud's plain file icon to its image icon and
   count as images in Files' type filter, `.dotm` gets the document icon, these files are served
   with their new type, and `.eps` files lose the previews of Nextcloud's Postscript preview
   provider where an administrator enabled it (it previews `application/postscript` only). The app adds only entries that
@@ -384,9 +381,13 @@ or a PSD where the administrator enabled Nextcloud's Photoshop previews) shows t
   cache. Nextcloud does this on every enable and app update (the app's repair steps).
 - **Taking them back.** Disabling the app (also `occ app:remove`, and Nextcloud's own disabling of
   an incompatible app during a server update) removes its entries that are still unchanged and
-  gives those files their earlier types back; Files shows Nextcloud's icons again at once.
-  Deleting the app's folder by hand, or `occ app:remove --keep-data`, removes nothing: the entries
-  stay, which does no harm (Nextcloud then shows its plain file or image icon for these types).
+  gives those files their earlier types back; Files shows Nextcloud's icons again at once. An
+  update does the same for the entries the new version no longer has: 0.8.0 takes back the
+  camera raws `cr3`, `nrw`, `rwl` and `srw` (`image/x-dcraw`), which were there for LightCraft
+  only, and these files get the type they have without the app (`application/octet-stream`,
+  unless the administrator or another app maps them). Deleting the app's folder by hand, or
+  `occ app:remove --keep-data`, removes nothing: the entries stay, which does no harm (Nextcloud
+  then shows its plain file or image icon for these types).
 - **No changes to Nextcloud's own files.** The icons stay in the app's folder (`img/types/`); the
   app does not copy files into `core/` (which every server update replaces) and does not run
   `occ maintenance:mimetype:update-js`, so Nextcloud's integrity check stays clean. Pages that
@@ -426,8 +427,6 @@ format. The entry's name is also the name Files proposes for the file:
 | New WordCraft document | `.docx`, only as the default app | one empty page with 1" margins |
 | New GridCraft spreadsheet | `.xlsx`, only as the default app | one empty sheet, `Sheet1` |
 | New PdfCraft document | `.pdf`, only as the default app | one empty page |
-
-LightCraft has no entry: it develops photos, it does not make new ones.
 
 - **The new file opens in the app.** Files opens a new file with its click action, which is the
   Craft app's for these formats. WordCraft, GridCraft and PdfCraft have an entry only as default
@@ -649,5 +648,5 @@ esbuild into `js/*.mjs`. The German texts are in `l10n/` (see
 - **The apps' own gaps.** What each Craft app does not do, or does differently in a frame:
   [PdfCraft](apps/pdfcraft.md#known-gaps), [PhotoCraft](apps/photocraft.md#known-gaps),
   [VectorCraft](apps/vectorcraft.md#known-gaps), [DesignCraft](apps/designcraft.md#known-gaps),
-  and the pages of WordCraft, GridCraft, DeckCraft, CADCraft, LightCraft, FilmCraft and
-  EffectCraft in [apps/](apps/).
+  and the pages of WordCraft, GridCraft, DeckCraft, CADCraft, FilmCraft and EffectCraft in
+  [apps/](apps/).

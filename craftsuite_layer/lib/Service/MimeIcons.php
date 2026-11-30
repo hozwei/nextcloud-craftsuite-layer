@@ -35,9 +35,7 @@ class MimeIcons implements IMimeIconProvider {
 	/**
 	 * MIME type => the Craft apps whose icon it gets, the first with an address wins: every type
 	 * a Craft app opens that Nextcloud shows with a general icon only (its image or file icon).
-	 * Office files, PDFs and common images keep theirs. Camera raws share one type, so the
-	 * LightCraft icon also shows on the raw formats LightCraft is not offered for (dcr, erf, iiq,
-	 * k25, kdc, mef, sr2, srf, xrf; docs/apps/lightcraft.md).
+	 * Office files, PDFs and common images keep theirs.
 	 */
 	public const ICONS = [
 		'application/x-photoshop' => ['photocraft'],
@@ -54,7 +52,6 @@ class MimeIcons implements IMimeIconProvider {
 		'application/vnd.designcraft+zip' => ['designcraft'],
 		'application/vnd.adobe.indesign-idml-package' => ['designcraft'],
 		'application/x-deckcraft' => ['deckcraft'],
-		'image/x-dcraw' => ['lightcraft'],
 		'application/x-filmcraft' => ['filmcraft'],
 		'application/x-effectcraft' => ['effectcraft'],
 		'application/x-soundcraft-session' => ['soundcraft'],
@@ -70,7 +67,6 @@ class MimeIcons implements IMimeIconProvider {
 		'designcraft' => 'designcraft.svg',
 		'deckcraft' => 'deckcraft.svg',
 		'cadcraft' => 'cadcraft.png',
-		'lightcraft' => 'lightcraft.svg',
 		'filmcraft' => 'filmcraft.svg',
 		'effectcraft' => 'effectcraft.svg',
 		'soundcraft' => 'soundcraft.svg',

@@ -62,11 +62,9 @@ host and the browser see. It drives the app with the keyboard: its shortcuts and
 has one, its command palette, with the English labels from the app's source (the app's page in
 [`apps/`](apps/) names the files). Only its `ui` test, tagged `@ui`, also clicks with the pointer.
 The click positions are the only layout knowledge in the spec, in its `AT` table, measured at a
-1400x900 viewport with the locale `en-US` (LightCraft's at 1400x1400: its Export dialog is taller
-than a 900 px frame). Some apps are driven partly through their own page APIs where neither a
-shortcut nor a palette reaches a command (`window.filmcraft`, `window.effectcraft`,
-`lightcraft.command`); LightCraft, which renders on the page's thread, also gets longer host
-deadlines (20 s for `app-ack` and `app-result` instead of 3 s). When only the `@ui` test fails after a release,
+1400x900 viewport with the locale `en-US`. Some apps are driven partly through their own page
+APIs where neither a shortcut nor a palette reaches a command (`window.filmcraft`,
+`window.effectcraft`). When only the `@ui` test fails after a release,
 re-measure those positions; the test reports every pointer path that failed
 (`scenario failed: <title>`), not only the first. The `language` test of each app that can start
 in a chosen language, tagged `@language`, starts it with a host language and checks that the app
@@ -146,7 +144,6 @@ Fixtures in `tests/e2e/fixtures/` (committed):
 | `gridcraft/craftsuite-probe.xlsx`, `gridcraft/sales-sample.xlsx`, `gridcraft/from-excel.xlsx`, `gridcraft/macros.xlsm`, `gridcraft/data.ods`, `gridcraft/data.csv` | Saved by GridCraft 0.5.0 (a new workbook with the marker; the Start dialog's sales sample with charts, a table and notes, GridCraft's own content under MIT or Apache-2.0), and written by `gridcraft/make-fixtures.mjs`: an Excel workbook with parts GridCraft drops, the same with a VBA project, an ODS and a CSV (see [apps/gridcraft.md](apps/gridcraft.md)) |
 | `deckcraft/craftsuite-probe.pptx`, `deckcraft/craftsuite-probe.deckcraft` | A one-slide PowerPoint package with a marker, a stored title and a creation time (written by `deckcraft/make-fixtures.mjs`), and DeckCraft 0.5.0's save of the same slide without a creation time (see [apps/deckcraft.md](apps/deckcraft.md)) |
 | `cadcraft/craftsuite-probe.dxf`, `cadcraft/foreign.dxf`, `cadcraft/newer-cadcraft.dxf` | A DXF saved by CADCraft 0.5.0 (a circle and a text with a marker); an R2018 DXF as another program writes it, with header variables, xdata, an MLINE and an XRECORD that CADCraft drops; and the CADCraft DXF with an MLINE, `$FINGERPRINTGUID` and another application's xdata added. CRLF text, kept byte for byte (`.gitattributes`, see [apps/cadcraft.md](apps/cadcraft.md#tests)) |
-| `lightcraft/probe-photo.jpg`, `lightcraft/probe-scan.tif`, `lightcraft/elsewhere/probe-scan.tif`, `lightcraft/probe-raw.dng` | A 120x80 JPEG, a 90x60 TIFF, a different 64x64 TIFF under the same name, and a 96x64 DNG with an uncompressed RGGB mosaic, written by `lightcraft/make-fixtures.mjs` (which needs Playwright's Chromium for the JPEG; see [apps/lightcraft.md](apps/lightcraft.md#tests)) |
 | `filmcraft/FilmCraft Demo.fcproj`, `filmcraft/Main Edit.edl`, `filmcraft/craftsuite-probe.fcproj`, `filmcraft/old-schema.fcproj` | Saved by FilmCraft 0.6.0 from its demo project (the project, and its File > Export > EDL…; FilmCraft's own content under MIT or Apache-2.0), and derived from it by `filmcraft/make-fixtures.mjs`: a copy that stores another project name (`Probe Title`) with a marker in its notes, and one in schema 14 (see [apps/filmcraft.md](apps/filmcraft.md)) |
 | `effectcraft/craftsuite-probe.ecproj`, `effectcraft/craftsuite-probe.ecprojx` | Saved by EffectCraft 0.8.0: a blank project with a new composition and a solid, and its Save a Copy As XML (see [apps/effectcraft.md](apps/effectcraft.md#tests)); the spec derives the other files it opens from them |
 | `figcraft/craftsuite-probe.figcraft` | Written by `figcraft/make-fixtures.mjs`: a FigCraft file (a zip with `document.json`) whose document `craftsuite-probe` has one frame with a marker; the spec derives the other files it opens from it (see [apps/figcraft.md](apps/figcraft.md)) |

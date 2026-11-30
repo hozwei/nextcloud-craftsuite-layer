@@ -13,6 +13,34 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-30
+
+LightCraft is no longer part of the layer. Its web build only exported (a developed photo came
+back as a new file, and the edits were gone when the editor closed), and its releases since
+0.19.0 stop on camera raws in the browser
+([storytold/lightcraft#4017](https://github.com/storytold/lightcraft/issues/4017)), so the layer
+had tested 0.18.0 since 2026-11-07. The other fourteen apps and their translators are unchanged
+apart from the version.
+
+### Removed
+
+- LightCraft: its entry in `apps.json`, the adapter `translators/lightcraft.js`, its tests, test
+  fixtures and Playwright projects (also in CI and the canary), `docs/apps/lightcraft.md`, and
+  the Nextcloud app's support for it, with the file types the app added for it (see
+  [`craftsuite_layer/CHANGELOG.md`](craftsuite_layer/CHANGELOG.md)). A hosting that follows
+  `apps.json` no longer updates LightCraft, and `inject-translator.sh` of this release has no
+  adapter for it (exit code 6): its folder can be removed from the hosting.
+- Hosting: the steps for LightCraft's release (removing the leftovers of its Cargo build,
+  compressing its `.otf` font) and its startup timeout. `--startup-timeout 180000` stays
+  recommended for EffectCraft.
+
+### Fixed
+
+- `REUSE.toml` names TextureCraft and MaterialCraft among the copyright holders of the three MIT
+  notice files that ship with the Nextcloud app, docs/nextcloud-app.md lists the file types the
+  app adds for SoundCraft, FigCraft, TextureCraft and MaterialCraft, and the README links the
+  pages of all apps.
+
 ## [0.7.4] - 2026-11-29
 
 The Craft releases of 2026-11-28 and 2026-11-29 are tested: DesignCraft 0.22.0, GridCraft
@@ -778,7 +806,8 @@ DeckCraft 0.6.1, FilmCraft 0.7.2, LightCraft 0.7.1 and EffectCraft 0.9.2 are the
 - Documentation: an index (`docs/README.md`), architecture, protocol, security, hosting,
   development, the Nextcloud app, and one page per Craft app.
 
-[Unreleased]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.7.4...main
+[Unreleased]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.0...main
+[0.8.0]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.7.4...v0.8.0
 [0.7.4]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.7.1...v0.7.2

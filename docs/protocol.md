@@ -66,7 +66,7 @@ host (Nextcloud page)                    translator (inside the Craft app frame)
 | `save` | `id`, `kind`, `openId`, `follows`, `name`, `size`, `data` | The app started a download. See [Saves](#saves). |
 | `error` | `of`, `id`, `message` | See [Errors](#errors). |
 
-`layerVersion` is the translator's version (currently `0.7.4`).
+`layerVersion` is the translator's version (currently `0.8.0`).
 
 ## Host to translator
 
@@ -224,10 +224,9 @@ should clear the error.
 "Started" means the page dispatched the `TrunkApplicationStarted` event. The loader that Trunk
 writes into a web app's `index.html` (the Craft web builds are built with Trunk) is an inline
 module script: it awaits the initialisation of the WebAssembly module at its top level and then
-dispatches the event. FilmCraft, LightCraft and EffectCraft have loaders of their own that never
-dispatch it: for them the drop-target timer never runs, and their adapters' `started` checks
-report a failed start (`the app failed to start: ...`, or `the app failed to load: ...` from
-LightCraft's failure texts) and have deadlines of their own. How the usual failures reach the host:
+dispatches the event. FilmCraft and EffectCraft have loaders of their own that never dispatch it:
+for them the drop-target timer never runs, and their adapters' `started` checks report a failed
+start (`the app failed to start: ...`) and have deadlines of their own. How the usual failures reach the host:
 
 | Failure | What the translator sees | `message` |
 |---|---|---|

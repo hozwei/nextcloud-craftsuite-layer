@@ -5,9 +5,9 @@
 # nextcloud-craftsuite-layer
 
 Open files from Nextcloud in storytold's Craft web apps (PdfCraft, PhotoCraft, VectorCraft,
-DesignCraft, WordCraft, GridCraft, DeckCraft, CADCraft, LightCraft, FilmCraft, EffectCraft,
-SoundCraft, FigCraft, TextureCraft and MaterialCraft) and save the results back to Nextcloud,
-without modifying the apps.
+DesignCraft, WordCraft, GridCraft, DeckCraft, CADCraft, FilmCraft, EffectCraft, SoundCraft,
+FigCraft, TextureCraft and MaterialCraft) and save the results back to Nextcloud, without
+modifying the apps.
 
 [![CI](https://github.com/hozwei/nextcloud-craftsuite-layer/actions/workflows/ci.yml/badge.svg)](https://github.com/hozwei/nextcloud-craftsuite-layer/actions/workflows/ci.yml)
 [![Canary](https://github.com/hozwei/nextcloud-craftsuite-layer/actions/workflows/canary.yml/badge.svg)](https://github.com/hozwei/nextcloud-craftsuite-layer/actions/workflows/canary.yml)
@@ -53,7 +53,6 @@ opens them in the app ([docs/nextcloud-app.md](docs/nextcloud-app.md#new-files))
 | GridCraft | 0.20.0 | `xlsx` `xlsm` `ods` `csv` | none |
 | DeckCraft | 0.20.0 | `deckcraft` `pptx` `potx` `ppsx` | `deckcraft` |
 | CADCraft | 0.21.0 | `dxf` | `dxf` (instead of VectorCraft when both are set up) |
-| LightCraft | 0.18.0 | `dng` `cr2` `cr3` `nef` `nrw` `arw` `raf` `orf` `rw2` `rwl` `pef` `srw` `jpg` `jpeg` `png` `tif` `tiff` `webp` | the camera raw types |
 | FilmCraft | 0.21.0 | `fcproj` | `fcproj` |
 | EffectCraft | 0.26.0 | `ecproj` | `ecproj` |
 | SoundCraft | 0.21.0 | `scraftz` | `scraftz` |
@@ -61,13 +60,11 @@ opens them in the app ([docs/nextcloud-app.md](docs/nextcloud-app.md#new-files))
 | TextureCraft | 0.6.1 | `tcraft` | `tcraft` |
 | MaterialCraft | 0.4.1 | `mcraft` | `mcraft` |
 
-LightCraft develops photos and exports them as new files; it never saves a photo back, and its
-edits are gone when the editor closes. FilmCraft and EffectCraft open their project files; a
-project refers to its media, which are not in the file. SoundCraft opens the sessions it saves in
-the browser, a `.scraftz` bundle with the audio inside (from SoundCraft 0.6.1 on). FigCraft opens and
-saves its own `.figcraft` files (from FigCraft 0.12.1 on), TextureCraft its `.tcraft` projects
-and MaterialCraft its `.mcraft` projects. Each app's page in
-[docs/apps/](docs/apps/) says what saves where.
+FilmCraft and EffectCraft open their project files; a project refers to its media, which are not
+in the file. SoundCraft opens the sessions it saves in the browser, a `.scraftz` bundle with the
+audio inside (from SoundCraft 0.6.1 on). FigCraft opens and saves its own `.figcraft` files (from
+FigCraft 0.12.1 on), TextureCraft its `.tcraft` projects and MaterialCraft its `.mcraft`
+projects. Each app's page in [docs/apps/](docs/apps/) says what saves where.
 
 Files are matched by extension, in any letter case. The tested version is the Craft release the
 tests pass with; a daily canary run tests each newer release. The Nextcloud app's texts are in
@@ -107,7 +104,7 @@ The app is not in the Nextcloud App Store. Each
 | `SHA256SUMS` | The checksums of both |
 
 ```sh
-v=0.7.4
+v=0.8.0
 base=https://github.com/hozwei/nextcloud-craftsuite-layer/releases/download/v$v
 curl -fL --remote-name-all "$base/craftsuite_layer-$v.tar.gz" \
   "$base/craftsuite-layer-hosting-$v.tar.gz" "$base/SHA256SUMS"
@@ -235,8 +232,6 @@ Details: [architecture](docs/architecture.md), [protocol](docs/protocol.md),
   replace that copy. DeckCraft and EffectCraft do the same for a file from a newer version of
   themselves (DeckCraft also for a PowerPoint file named `.deckcraft`). The original stays as it
   was.
-- **LightCraft only exports.** A developed photo comes back as a new file; the edits themselves
-  are gone when the editor closes, because LightCraft keeps nothing in the browser there.
 - **Projects without their media.** FilmCraft and EffectCraft open their project files, but a
   project refers to its video, audio and pictures, which are not in the file and missing when it
   is opened from Nextcloud.
@@ -275,7 +270,7 @@ each app's page in [docs/apps/](docs/apps/).
 | [docs/protocol.md](docs/protocol.md) | The `postMessage` protocol between the host page and the translator |
 | [docs/security.md](docs/security.md) | Trust model, and what the translator, the Nextcloud app and the hosting each enforce |
 | [translators/README.md](translators/README.md) | Loading and configuring the translator, writing an adapter |
-| [docs/apps/](docs/apps/) | One page per Craft app ([PdfCraft](docs/apps/pdfcraft.md), [PhotoCraft](docs/apps/photocraft.md), [VectorCraft](docs/apps/vectorcraft.md), [DesignCraft](docs/apps/designcraft.md), [WordCraft](docs/apps/wordcraft.md), [GridCraft](docs/apps/gridcraft.md), [DeckCraft](docs/apps/deckcraft.md), [CADCraft](docs/apps/cadcraft.md), [LightCraft](docs/apps/lightcraft.md), [FilmCraft](docs/apps/filmcraft.md), [EffectCraft](docs/apps/effectcraft.md)): what its web build does, how its saves are classified, file types, known gaps, tests |
+| [docs/apps/](docs/apps/) | One page per Craft app ([PdfCraft](docs/apps/pdfcraft.md), [PhotoCraft](docs/apps/photocraft.md), [VectorCraft](docs/apps/vectorcraft.md), [DesignCraft](docs/apps/designcraft.md), [WordCraft](docs/apps/wordcraft.md), [GridCraft](docs/apps/gridcraft.md), [DeckCraft](docs/apps/deckcraft.md), [CADCraft](docs/apps/cadcraft.md), [FilmCraft](docs/apps/filmcraft.md), [EffectCraft](docs/apps/effectcraft.md), [SoundCraft](docs/apps/soundcraft.md), [FigCraft](docs/apps/figcraft.md), [TextureCraft](docs/apps/texturecraft.md), [MaterialCraft](docs/apps/materialcraft.md)): what its web build does, how its saves are classified, file types, known gaps, tests |
 | [docs/development.md](docs/development.md) | Setup, commands, tests (also in a real Nextcloud), testing a new Craft release, CI and the canary, releasing, adding a Craft app, conventions |
 | [CHANGELOG.md](CHANGELOG.md), [craftsuite_layer/CHANGELOG.md](craftsuite_layer/CHANGELOG.md) | Changes to the repository, and to the Nextcloud app |
 

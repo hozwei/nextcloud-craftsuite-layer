@@ -51,8 +51,8 @@ Options:
                               default is 60000). A whole number from 1 to 2147483647. Without
                               this option the tag gets no such attribute, so pass the same
                               value on every run, --check included. Recommended: 180000 for
-                              lightcraft and effectcraft, whose large downloads do not hold
-                              back the load event (see docs/hosting.md).
+                              effectcraft, whose large download does not hold back the load
+                              event (see docs/hosting.md).
   -t, --translators DIR       Folder with core.js and <app>.js. Default: $CRAFTSUITE_TRANSLATORS,
                               else ../translators next to this script.
   -c, --check                 Change nothing. Exit 0 if FOLDER is up to date, 1 if not.

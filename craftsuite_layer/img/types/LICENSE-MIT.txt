@@ -10,7 +10,6 @@ vectorcraft.svg: Copyright (c) 2026 ArtCraft Team and the VectorCraft contributo
 designcraft.svg: Copyright (c) 2026 ArtCraft Team and the DesignCraft contributors
 deckcraft.svg: Copyright (c) 2026 ArtCraft Team and the DeckCraft contributors
 cadcraft.png: Copyright (c) 2026 ArtCraft Team and the CADCraft contributors
-lightcraft.svg: Copyright (c) 2026 ArtCraft Team and the LightCraft contributors
 filmcraft.svg: Copyright (c) 2026 ArtCraft Team and the FilmCraft contributors
 effectcraft.svg: Copyright (c) 2026 ArtCraft Team and the EffectCraft contributors
 soundcraft.svg: Copyright (c) 2026 ArtCraft Team and the SoundCraft contributors

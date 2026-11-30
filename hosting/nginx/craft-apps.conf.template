@@ -3,8 +3,7 @@
 #
 # nginx server for the Craft apps: /<app>/ serves an unpacked web build with the translator
 # added by inject-translator.sh. The headers follow docs/hosting.md#headers. It serves every file
-# in the folder: remove what the apps do not need first, such as the Cargo build leftovers in
-# LightCraft's release (docs/hosting.md#files-to-serve).
+# in the folder: remove what the apps do not need first (docs/hosting.md#files-to-serve).
 #
 # A template for the official nginx images (nginx, nginxinc/nginx-unprivileged): put it in
 # /etc/nginx/templates/; at start their entrypoint replaces ${CRAFTSUITE_ALLOWED_ORIGINS} with
@@ -28,7 +27,7 @@ server {
   include /etc/nginx/mime.types;   # has application/wasm for .wasm
   types {
     font/ttf ttf;
-    font/otf otf;            # LightCraft's 16 MB lightcraft_zh_hans.otf
+    font/otf otf;
     text/javascript mjs;
     application/manifest+json webmanifest;   # EffectCraft's manifest.webmanifest
   }
@@ -42,8 +41,7 @@ server {
   gzip_types text/css text/plain text/javascript application/javascript application/wasm
     application/json image/svg+xml font/ttf font/otf;
 
-  # Hidden files: temporary files of the updater and the injector, .htaccess, Cargo's
-  # .fingerprint/ and .cargo-*lock in LightCraft's release.
+  # Hidden files: temporary files of the updater and the injector, .htaccess.
   location ~ /\. {
     return 404;
   }
@@ -69,11 +67,11 @@ server {
   }
 
   # index.html, sw.js and everything else, also JavaScript and WebAssembly without a hash in
-  # their names (EffectCraft's, FilmCraft's and LightCraft's effectcraft_web.js,
-  # filmcraft_web_bg.wasm, worker.js, audio-worklet.js, ...), which keep their names from one
-  # release to the next: revalidate, so that a new release takes effect on reload, also when it
-  # replaces the old one under the same path. An immutable cache would keep the old glue and
-  # .wasm for a year next to a new index.html.
+  # their names (EffectCraft's and FilmCraft's effectcraft_web.js, filmcraft_web_bg.wasm,
+  # worker.js, audio-worklet.js, ...), which keep their names from one release to the next:
+  # revalidate, so that a new release takes effect on reload, also when it replaces the old one
+  # under the same path. An immutable cache would keep the old glue and .wasm for a year next to a
+  # new index.html.
   location / {
     add_header Cache-Control "no-cache" always;
     add_header Content-Security-Policy "frame-ancestors ${CRAFTSUITE_ALLOWED_ORIGINS}" always;

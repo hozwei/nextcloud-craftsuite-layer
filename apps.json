@@ -66,15 +66,6 @@
       "minVersion": "0.5.0",
       "tested": "0.21.0"
     },
-    "lightcraft": {
-      "name": "LightCraft",
-      "repo": "storytold/lightcraft",
-      "description": { "en": "Develop and export photos and camera raws", "de": "Fotos und Kamera-RAWs entwickeln und exportieren" },
-      "color": "#f2a516",
-      "startupTimeout": 180000,
-      "minVersion": "0.6.0",
-      "tested": "0.18.0"
-    },
     "filmcraft": {
       "name": "FilmCraft",
       "repo": "storytold/filmcraft",

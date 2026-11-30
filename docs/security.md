@@ -112,7 +112,7 @@ before it changes anything, and the adapters do nothing without the core.
 | the `files` getters of `DataTransfer.prototype` and `HTMLInputElement.prototype` | adapters of PhotoCraft, WordCraft, GridCraft, DeckCraft, FilmCraft, EffectCraft | during a `drop` (only a trusted one counts as a file from the user), and for `<input type=file>` | notes the names of the files the user brings in; returns the same list |
 | `FileSystemFileHandle.prototype.getFile` | FilmCraft adapter | always | notes a project file the user picks; returns the same file |
 | `window.showSaveFilePicker` | WordCraft adapter | always | hidden (`undefined`): WordCraft then saves through an `<a download>`, which the core turns into a save, instead of the browser's save picker, which the host cannot see and which a cross-origin frame refuses |
-| the frame's address (`history.replaceState`) | adapters of LightCraft, FilmCraft, EffectCraft | once, as they load, only when the core is active | adds the app's own switches (`store=memory&workers=0`, `fresh`, `empty`, `nosw`, `storage=memory`), before the app reads them |
+| the frame's address (`history.replaceState`) | adapters of FilmCraft, EffectCraft | once, as they load, only when the core is active | adds the app's own switches (`fresh`, `empty`, `nosw`, `storage=memory`), before the app reads them |
 | the frame's address and name (`history.replaceState`, `window.name`) | core | once, as it loads | takes the host's settings out of the fragment (`#craftsuite-layer:lang=<tag>`) and keeps them in the frame's name for later loads of the frame; only a language tag that passes the browser's own check gets through (see [protocol.md](protocol.md#host-settings)) |
 | the frame's address (`history.replaceState`) | VectorCraft adapter | once, as it loads | sets `lang=<code>` to the host's language, before the app reads it |
 | the `language` and `languages` getters of `Navigator.prototype` | adapters of GridCraft, CADCraft, FilmCraft | from load on, only with a host language the app has | report that language first, before the browser's own; every script in the frame sees them |
@@ -121,10 +121,9 @@ before it changes anything, and the adapters do nothing without the core.
 The core also listens for `TrunkApplicationStarted`, the page's `load` event, and error events
 and unhandled rejections before the app has started, and defines `window.craftsuiteLayer`, which
 cannot be replaced. The CADCraft adapter adds capturing `drop` and `change` listeners (and, with a
-host language, the Navigator getters above), and the LightCraft adapter passes LightCraft's own failure texts to `reportError`, which the core
-reports as startup errors. The LightCraft and EffectCraft adapters set the host's language
-through the app's own automation call once it runs (`app.language.<name>`, `prefs.set
-general.language`). The DesignCraft adapter replaces nothing.
+host language, the Navigator getters above). The EffectCraft adapter sets the host's language
+through the app's own automation call once it runs (`prefs.set general.language`). The
+DesignCraft adapter replaces nothing.
 
 The host's language is applied before the handshake, as the address switches are, so any page
 the hosting's `frame-ancestors` allows could pick it. The worst it can do is another interface

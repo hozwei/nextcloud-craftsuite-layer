@@ -85,13 +85,6 @@ class CraftApps {
 		'deckcraft' => ['name' => 'DeckCraft', 'extensions' => ['deckcraft', 'pptx', 'potx', 'ppsx'], 'default' => ['deckcraft'], 'languages' => []],
 		// 'dxf' is also VectorCraft's default; CADCraft wins it when both are configured (PREFERRED).
 		'cadcraft' => ['name' => 'CADCraft', 'extensions' => ['dxf'], 'default' => ['dxf'], 'languages' => ['en', 'cs', 'de', 'es', 'fr', 'pt-BR', 'ru', 'uk']],
-		// Every result is a new file: LightCraft exports, it never saves a photo back.
-		'lightcraft' => [
-			'name' => 'LightCraft',
-			'extensions' => ['dng', 'cr2', 'cr3', 'nef', 'nrw', 'arw', 'raf', 'orf', 'rw2', 'rwl', 'pef', 'srw', 'jpg', 'jpeg', 'png', 'tif', 'tiff', 'webp'],
-			'default' => ['dng', 'cr2', 'cr3', 'nef', 'nrw', 'arw', 'raf', 'orf', 'rw2', 'rwl', 'pef', 'srw'],
-			'languages' => ['en', 'de', 'es', 'fr', 'ja', 'pt-BR', 'ru', 'uk', 'zh-Hans', 'zh-Hant'],
-		],
 		'filmcraft' => ['name' => 'FilmCraft', 'extensions' => ['fcproj'], 'default' => ['fcproj'], 'languages' => ['en', 'de', 'es', 'fr', 'ja', 'pt-BR', 'ru', 'uk']],
 		// EffectCraft's Spanish and Portuguese translate only the menu bar.
 		'effectcraft' => ['name' => 'EffectCraft', 'extensions' => ['ecproj'], 'default' => ['ecproj'], 'languages' => ['en', 'es', 'pt-BR', 'uk']],
@@ -256,7 +249,7 @@ class CraftApps {
 	 * app whose own type it is ('default'), else one of $defaultApps (made the default app for all
 	 * their types) that opens it at all. A Craft app's own type stays with it whatever the others'
 	 * setting. Among several apps, PREFERRED decides, else the first in $apps (callers pass them in
-	 * APPS order): a PDF goes to PdfCraft before VectorCraft, a PNG to PhotoCraft before LightCraft.
+	 * APPS order): a PDF goes to PdfCraft before VectorCraft.
 	 *
 	 * @param list<string> $apps
 	 * @param list<string> $defaultApps

@@ -42,9 +42,6 @@ path = [
   "tests/e2e/fixtures/deckcraft/*.deckcraft",
   "tests/e2e/fixtures/deckcraft/*.pptx",
   "tests/e2e/fixtures/cadcraft/*.dxf",
-  "tests/e2e/fixtures/lightcraft/*.jpg",
-  "tests/e2e/fixtures/lightcraft/**/*.tif",
-  "tests/e2e/fixtures/lightcraft/*.dng",
   "tests/e2e/fixtures/effectcraft/*.ecproj",
   "tests/e2e/fixtures/effectcraft/*.ecprojx",
   "tests/e2e/fixtures/soundcraft/*.scraftz",
@@ -109,6 +106,8 @@ SPDX-FileCopyrightText = [
   "2026 ArtCraft Team and the EffectCraft contributors",
   "2026 ArtCraft Team and the SoundCraft contributors",
   "2026 ArtCraft Team and the FigCraft contributors",
+  "2026 ArtCraft Team and the TextureCraft contributors",
+  "2026 ArtCraft Team and the MaterialCraft contributors",
 ]
 SPDX-License-Identifier = "MIT"
 
@@ -249,12 +248,6 @@ SPDX-FileCopyrightText = "2026 ArtCraft Team and the CADCraft contributors"
 SPDX-License-Identifier = "MIT OR Apache-2.0"
 
 [[annotations]]
-path = "craftsuite_layer/img/types/lightcraft.svg"
-precedence = "override"
-SPDX-FileCopyrightText = "2026 ArtCraft Team and the LightCraft contributors"
-SPDX-License-Identifier = "MIT OR Apache-2.0"
-
-[[annotations]]
 path = "craftsuite_layer/img/types/filmcraft.svg"
 precedence = "override"
 SPDX-FileCopyrightText = "2026 ArtCraft Team and the FilmCraft contributors"
@@ -300,11 +293,12 @@ SPDX-FileCopyrightText = [
   "2026 ArtCraft Team and the DesignCraft contributors",
   "2026 ArtCraft Team and the DeckCraft contributors",
   "2026 ArtCraft Team and the CADCraft contributors",
-  "2026 ArtCraft Team and the LightCraft contributors",
   "2026 ArtCraft Team and the FilmCraft contributors",
   "2026 ArtCraft Team and the EffectCraft contributors",
   "2026 ArtCraft Team and the SoundCraft contributors",
   "2026 ArtCraft Team and the FigCraft contributors",
+  "2026 ArtCraft Team and the TextureCraft contributors",
+  "2026 ArtCraft Team and the MaterialCraft contributors",
 ]
 SPDX-License-Identifier = "MIT"
 
@@ -411,5 +405,7 @@ SPDX-FileCopyrightText = [
   "2026 ArtCraft Team and the EffectCraft contributors",
   "2026 ArtCraft Team and the SoundCraft contributors",
   "2026 ArtCraft Team and the FigCraft contributors",
+  "2026 ArtCraft Team and the TextureCraft contributors",
+  "2026 ArtCraft Team and the MaterialCraft contributors",
 ]
 SPDX-License-Identifier = "MIT"

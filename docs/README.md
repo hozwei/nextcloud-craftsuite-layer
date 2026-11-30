@@ -32,7 +32,6 @@ What the project is and how it works in short: [README](../README.md). Changes p
   as `<stem>.xlsx`, ODS as `<stem> (imported).xlsx`.
 - [DeckCraft](apps/deckcraft.md): saves as `<title>.deckcraft`, PowerPoint files, the sample deck.
 - [CADCraft](apps/cadcraft.md): DXF saved in place or, from other programs, as a copy; no DWG.
-- [LightCraft](apps/lightcraft.md): develop and export only, nothing kept in the browser.
 - [FilmCraft](apps/filmcraft.md): project files, media that stay outside them.
 - [EffectCraft](apps/effectcraft.md): project files, its service worker and URL switches.
 - [SoundCraft](apps/soundcraft.md): `.scraftz` sessions with their audio, saves told from an
