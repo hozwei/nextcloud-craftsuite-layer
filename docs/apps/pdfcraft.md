@@ -139,6 +139,10 @@ the adapter's `language` member before the app's module runs (see [protocol.md](
   `src/web/app_runner.rs:237-247`; eframe's own save on close listens for an event named
   `onbeforeunload`, which never fires, `src/web/events.rs:423`). So a value written into its
   preferences while PdfCraft runs does not last: PdfCraft writes its own over it.
+- Since 0.23.0 the preferences are the settings store of craft-libs (`crates/settings`,
+  `LocalStorageFiles`): TOML text in `localStorage` under `pdfcraft/config.toml`, the language as
+  `language = "<code>"` in the table `[behavior]` (`crates/ui-egui/src/app/settings.rs`). The web
+  build no longer reads the JSON under `pdfcraft`, and it saves only what changed, key by key.
 
 **What the adapter does**
 
@@ -156,6 +160,11 @@ the adapter's `language` member before the app's module runs (see [protocol.md](
   wrote back to `auto` and removes its mark, so PdfCraft starts as without the layer; a user's own
   choice stays. With preferences that are not readable JSON, or with `localStorage` blocked, it
   writes nothing.
+- For PdfCraft 0.23.0 and later (by `data-app-version`; without one, as for the newest) it does
+  the same in `pdfcraft/config.toml`: it changes only the `language` line of `[behavior]`, adds it
+  there, or appends a `[behavior]` table, and keeps every other line and comment. A `[behavior]`
+  in another form (inline, dotted keys, a language that is not a plain string) counts as
+  unreadable: it writes nothing.
 
 **Languages**
 
@@ -190,6 +199,16 @@ so it is the same as when the app is opened directly on its own site: the host's
 choice made in either place, apply to both.
 
 ## Known gaps
+
+- PdfCraft 0.23.0 cannot export to Word, Excel, PowerPoint or HTML in the browser, with or without
+  the layer: these exports ask the file service for a save picker (`PickRequest::save`), which the
+  web build always refuses ("Couldn't show the file picker: the browser saves through
+  Files::save", craft-libs `crates/platform/src/browser_files.rs`), so the bytes are never made.
+  The layer cannot pass them on; the layer keeps PdfCraft at 0.22.0 (`tested`) until a release
+  exports again. Saves, Save As, image and text exports, Action Wizard and the other paths work
+  with 0.23.0. Since 0.23.0 a document without a file of its own, Save As and Save a Copy go
+  through `showSaveFilePicker` where the page has it; in a frame of another origin Chromium
+  refuses it and PdfCraft downloads instead, which the core turns into a save.
 
 - **After redaction or Sanitize, the original stays as it was.** The rewritten Save goes to a new
   file, and later saves go there too. The opened file keeps exactly the content the user removed,

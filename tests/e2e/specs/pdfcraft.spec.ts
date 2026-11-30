@@ -57,6 +57,13 @@ const SHORT_RESULT = 3000;
 // Where `npm run craft:fetch` records the selected builds, as in server/serve.mjs.
 const SELECTED = path.resolve(fileURLToPath(new URL('../../..', import.meta.url)),
   process.env.CRAFT_BUILDS_DIR || '.craft-builds', 'selected.json');
+// Whether the build this run serves is 0.23.0 or later: preferences in the settings store
+// (config.toml), saves through the save picker where the page has it, and another layout.
+const NEWER = (() => {
+  const version = (JSON.parse(readFileSync(SELECTED, 'utf8')) as Record<string, string>).pdfcraft ?? '';
+  const [major = 0, minor = 0] = version.split('.').map(Number);
+  return major > 0 || minor >= 23;
+})();
 
 // What the test host records in window.__host (tests/e2e/host/host.js).
 interface HostSave {
@@ -151,8 +158,9 @@ type Box = { x: number; y: number; width: number; height: number };
 // 0.7.1), relative to the app frame at the pinned viewport. This is the only layout knowledge in
 // this file; when a release moves something, fix it here.
 const AT = {
-  // Mode bar, right end: Print, Save (floppy icon), Document properties.
-  toolbarSave: (b: Box) => ({ x: b.x + b.width - 64, y: b.y + 62 }),
+  // Mode bar, right end: Print, Save (floppy icon), Document properties. Since 0.23.0 the icons
+  // follow the search field: Document properties, Save, Print.
+  toolbarSave: (b: Box) => (NEWER ? { x: b.x + 895, y: b.y + 61 } : { x: b.x + b.width - 64, y: b.y + 62 }),
   // Right rail: the paperclip, sixth icon after Comments, Bookmarks, Pages, Fields, Layers.
   attachmentsRail: (b: Box) => ({ x: b.x + b.width - 23, y: b.y + 302 }),
   // Attachments panel, first row: "Open in a new tab", left of "Save attachment". In 0.7.1 the
@@ -160,13 +168,19 @@ const AT = {
   // "Attach a file…" row above the attachments (y 187 before); 0.15.0 drops the Inspector tab
   // (y 231 before) and puts a Delete button left of the two.
   openAttachment: (b: Box) => ({ x: b.x + b.width - 114, y: b.y + 205 }),
-  // Action Wizard, a modal centred in the frame: Start, its bottom-right button.
-  wizardStart: (b: Box) => ({ x: b.x + b.width / 2 + 282, y: b.y + b.height / 2 + 162 }),
+  // Action Wizard, a modal centred in the frame: Start, its bottom-right button (since 0.23.0 its
+  // top-right one, in a narrower dialog).
+  wizardStart: (b: Box) => (NEWER
+    ? { x: b.x + b.width / 2 + 221, y: b.y + b.height / 2 - 106 }
+    : { x: b.x + b.width / 2 + 282, y: b.y + b.height / 2 + 162 }),
   // About PdfCraft, a modal centred in the frame and sized to its tab. On the About tab: the
   // Contributors tab, second in its tab row.
   aboutContributorsTab: (b: Box) => ({ x: b.x + b.width / 2 - 269, y: b.y + b.height / 2 - 118 }),
-  // On the Contributors tab (a taller modal): the first name in the list, a link to a profile.
-  firstContributor: (b: Box) => ({ x: b.x + b.width / 2 - 370, y: b.y + b.height / 2 - 36 }),
+  // On the Contributors tab (a taller modal): the first name in the list, a link to a profile
+  // (since 0.23.0 in a narrower modal, below a sort bar).
+  firstContributor: (b: Box) => (NEWER
+    ? { x: b.x + b.width / 2 - 192, y: b.y + b.height / 2 - 97 }
+    : { x: b.x + b.width / 2 - 370, y: b.y + b.height / 2 - 36 }),
 };
 
 function appFrame(page: Page): Frame {
@@ -191,13 +205,17 @@ async function clickApp(page: Page, app: Frame, what: string, at: (b: Box) => { 
 // Sanitize document… from the palette, confirmed by keyboard: its dialog has no Enter shortcut,
 // but Tab moves the focus to its first button, Sanitize (crates/ui-egui/src/redact_ui.rs,
 // sanitize_body), and Enter presses the focused button.
+// Since 0.23.0 Cancel comes first: the second Tab reaches Sanitize.
+const SANITIZE_TABS = NEWER ? 2 : 1;
 async function sanitizeDocument(page: Page, app: Frame) {
   await runCommand(page, app, 'Sanitize document');
 
   await test.step('ui: Tab, Enter in the Sanitize document dialog', async () => {
     await settle(page.locator('#app'), app); // the dialog
-    await page.keyboard.press('Tab');
-    await appFrames(app, 3);
+    for (let i = 0; i < SANITIZE_TABS; i++) {
+      await page.keyboard.press('Tab');
+      await appFrames(app, 3);
+    }
     await page.keyboard.press('Enter');
     await settle(page.locator('#app'), app);
   });
@@ -273,12 +291,15 @@ async function readyLanguages(page: Page) {
 }
 
 // PdfCraft's stored interface language (field language of its preferences, localStorage
-// 'pdfcraft') and the codes the adapter wrote (its mark, a JSON list), as the app frame sees them.
+// 'pdfcraft'; since 0.23.0 key language of [behavior] in the TOML 'pdfcraft/config.toml') and the
+// codes the adapter wrote (its mark, a JSON list), as the app frame sees them.
 function storedLanguage(app: Frame) {
-  return app.evaluate(() => ({
-    language: (JSON.parse(localStorage.getItem('pdfcraft') ?? 'null') as { language?: unknown } | null)?.language ?? null,
+  return app.evaluate((newer) => ({
+    language: newer
+      ? (/^\[behavior\][^[]*?^language = "([^"]*)"/m.exec(localStorage.getItem('pdfcraft/config.toml') ?? '')?.[1] ?? null)
+      : (JSON.parse(localStorage.getItem('pdfcraft') ?? 'null') as { language?: unknown } | null)?.language ?? null,
     mark: localStorage.getItem('craftsuite-layer:pdfcraft:language'),
-  }));
+  }), NEWER);
 }
 
 // The n-th save (from 1) the host received, with the bytes it kept.
@@ -441,6 +462,10 @@ test('fallbacks: a save the host does not store becomes a download', async ({ co
 
 test('inactive: at top level and under a foreign host, Save is an ordinary download', async ({ context }) => {
   await scenario(context, 'top level: the translator stays inactive and Save is a download', async (page) => {
+    // Since 0.23.0 PdfCraft saves a file it did not get from a picker or a drop through
+    // showSaveFilePicker where the page has it, which Playwright never answers: without it, as in
+    // Firefox and Safari, Save is a download.
+    if (NEWER) await page.addInitScript(() => { Object.defineProperty(window, 'showSaveFilePicker', { configurable: true, writable: true, value: undefined }); });
     const loaded = fixtureLoaded(page);
     await page.goto(`${APP}?file=/files/craftsuite-probe.pdf`);
     await loaded;
@@ -529,7 +554,10 @@ test('language: the host\'s language starts PdfCraft in it, a language picked in
     await page.close();
     const plain = await context.newPage();
     await plain.goto(`${APP_ORIGIN}/`); // 'not found', on the app's origin
-    await plain.evaluate(() => localStorage.setItem('pdfcraft', JSON.stringify({ language: 'fr' })));
+    await plain.evaluate((newer) => {
+      if (newer) localStorage.setItem('pdfcraft/config.toml', 'schema_version = 1\n\n[behavior]\nlanguage = "fr"\n');
+      else localStorage.setItem('pdfcraft', JSON.stringify({ language: 'fr' }));
+    }, NEWER);
     await plain.close();
     const again = await context.newPage();
     const app = await openInHost(again, '?lang=de');

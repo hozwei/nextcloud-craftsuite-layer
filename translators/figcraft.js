@@ -76,8 +76,20 @@
       const nameLength = u16(bytes, at + 28);
       if (ascii(bytes, at + 46, nameLength) === wanted) {
         const method = u16(bytes, at + 10);
-        const size = u32(bytes, at + 20);
-        const local = u32(bytes, at + 42);
+        let size = u32(bytes, at + 20);
+        let local = u32(bytes, at + 42);
+        // Since 0.19.0 FigCraft writes ZIP64 entries (large_file): a size or offset of 0xffffffff is
+        // in the ZIP64 extra field, after the uncompressed size if that is 0xffffffff too.
+        if (size === 0xffffffff || local === 0xffffffff) {
+          const u64 = (i) => u32(bytes, i) + u32(bytes, i + 4) * 2 ** 32;
+          for (let x = at + 46 + nameLength, xEnd = x + u16(bytes, at + 30); x + 4 <= xEnd && x + 4 <= bytes.length; x += 4 + u16(bytes, x + 2)) {
+            if (u16(bytes, x) !== 1) continue;
+            let p = x + 4 + (u32(bytes, at + 24) === 0xffffffff ? 8 : 0);
+            if (size === 0xffffffff) { size = u64(p); p += 8; }
+            if (local === 0xffffffff) local = u64(p);
+            break;
+          }
+        }
         if (local + 30 > bytes.length || u32(bytes, local) !== 0x04034b50) return null;
         const start = local + 30 + u16(bytes, local + 26) + u16(bytes, local + 28);
         return start + size <= bytes.length ? { method, data: bytes.subarray(start, start + size) } : null;

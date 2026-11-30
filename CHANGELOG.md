@@ -13,6 +13,27 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-11-30
+
+The Craft releases of 2026-11-30 are tested where they work: VectorCraft 0.25.0 and FigCraft
+0.19.0 (`apps.json`). PdfCraft stays at 0.22.0: 0.23.0 cannot export to Word, Excel, PowerPoint
+or HTML in the browser, with or without the layer (its web build refuses the save picker these
+exports ask for; see docs/apps/pdfcraft.md). The PdfCraft adapter already handles 0.23.0's new
+preferences, so a release that exports again needs no further change there.
+
+### Fixed
+
+- FigCraft 0.19.0 and later: the adapter reads the ZIP64 entries FigCraft now writes, so a save of
+  the opened file is the document again instead of a new file.
+- PdfCraft 0.23.0 and later: the host's language reaches PdfCraft again. The adapter writes it into
+  `pdfcraft/config.toml` (`[behavior]` `language`), where 0.23.0 keeps its preferences, and keeps
+  a language the user picked there.
+- PdfCraft tests: the pointer targets of 0.23.0 (toolbar Save, Action Wizard Start, a contributor
+  link), the second Tab to Sanitize in its dialog, and a top-level Save without the save picker.
+- VectorCraft 0.25.0 and later: the @ui test's pointer targets (the menu bar starts 21 px further
+  left, the File menu and the Save As, SVG Options and About dialogs moved), and the
+  `another name` test may take 10 minutes (a GitHub runner took just over the 6 minutes it had).
+
 ## [0.8.0] - 2026-11-30
 
 LightCraft is no longer part of the layer. Its web build only exported (a developed photo came
@@ -806,7 +827,8 @@ DeckCraft 0.6.1, FilmCraft 0.7.2, LightCraft 0.7.1 and EffectCraft 0.9.2 are the
 - Documentation: an index (`docs/README.md`), architecture, protocol, security, hosting,
   development, the Nextcloud app, and one page per Craft app.
 
-[Unreleased]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.0...main
+[Unreleased]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.1...main
+[0.8.1]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.7.4...v0.8.0
 [0.7.4]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.7.2...v0.7.3

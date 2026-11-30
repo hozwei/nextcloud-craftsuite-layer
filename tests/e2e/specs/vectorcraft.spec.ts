@@ -174,25 +174,25 @@ type Box = { x: number; y: number; width: number; height: number };
 // under and beside the File title, so their entries are offsets from FILE, and a release that
 // only moves the title (0.9.0 dropped the app menu "VectorCraft" before it and lowered the bar)
 // needs FILE re-measured alone; the dialogs are modals anchored at the frame's centre.
-const FILE = { x: 78, y: 15 }; // the File title in the menu bar, the first menu after Home
+const FILE = { x: 57, y: 15 }; // the File title in the menu bar, the first menu after Home
 const AT = {
   fileMenu: (b: Box) => ({ x: b.x + FILE.x, y: b.y + FILE.y }),
   // File menu: Save (after Close and Close All), and Export, which opens a submenu on hover.
-  // 0.23.0 added Show in Folder after Open Recent Files, a row higher up.
-  fileSave: (b: Box) => ({ x: b.x + FILE.x + 11, y: b.y + FILE.y + 274 }),
-  fileExport: (b: Box) => ({ x: b.x + FILE.x + 16, y: b.y + FILE.y + 528 }),
+  // 0.23.0 added Show in Folder after Open Recent Files, a row higher up. 0.25.0 dropped the app
+  // icon before Home (the menus moved 21 px left) and gave the menu a scroll arrow at its top.
+  fileSave: (b: Box) => ({ x: b.x + FILE.x + 11, y: b.y + FILE.y + 294 }),
+  fileExport: (b: Box) => ({ x: b.x + FILE.x + 16, y: b.y + FILE.y + 544 }),
   // File > Export submenu: Export As SVG..., third after Export for Screens and Export As.
-  exportAsSvg: (b: Box) => ({ x: b.x + FILE.x + 287, y: b.y + FILE.y + 586 }),
-  // Save As and SVG Options, modals centred in the frame (a little above the middle): OK, the
-  // bottom-right button.
-  saveAsOk: (b: Box) => ({ x: b.x + b.width / 2 + 154, y: b.y + b.height / 2 + 148 }),
-  svgOptionsOk: (b: Box) => ({ x: b.x + b.width / 2 + 154, y: b.y + b.height / 2 + 211 }),
+  exportAsSvg: (b: Box) => ({ x: b.x + FILE.x + 280, y: b.y + FILE.y + 486 }),
+  // Save As and SVG Options, modals centred in the frame: OK, the bottom-right button (both taller
+  // since 0.25.0).
+  saveAsOk: (b: Box) => ({ x: b.x + b.width / 2 + 154, y: b.y + b.height / 2 + 212 }),
+  svgOptionsOk: (b: Box) => ({ x: b.x + b.width / 2 + 154, y: b.y + b.height / 2 + 287 }),
   // About VectorCraft, a modal centred in the frame and sized to its tab. On the About tab: the
-  // Contributors tab, second in its tab row. On the Contributors tab: a name in the first row, a
-  // link (0.23.0 lists some 250 names, so the tab is as high as the frame allows and its first
-  // row sits higher).
-  aboutContributorsTab: (b: Box) => ({ x: b.x + b.width / 2 - 99, y: b.y + b.height / 2 - 101 }),
-  firstContributor: (b: Box) => ({ x: b.x + b.width / 2 - 303, y: b.y + b.height / 2 - 29 }),
+  // Contributors tab, second in its tab row. On the Contributors tab (as high as the frame allows):
+  // the first name in the first row, a link.
+  aboutContributorsTab: (b: Box) => ({ x: b.x + b.width / 2 - 132, y: b.y + b.height / 2 - 74 }),
+  firstContributor: (b: Box) => ({ x: b.x + b.width / 2 - 190, y: b.y + b.height / 2 - 143 }),
 };
 
 function appFrame(page: Page): Frame {
@@ -479,9 +479,9 @@ test('contract: an allowed host opens the file and stores every save, nothing is
 test('another name: a save of the document under another name than the opened one is still the document', async ({ context }) => {
   // Five paths in a page each, each starting the app (a 56 MB module in 0.9.0) and saving up to
   // three times. On a busy machine, with Chromium and WebKit side by side, this ran past the
-  // default 120 s (WebKit took 78 s in a passing run), so it gets the slow budget, as the @ui
-  // test does.
-  test.slow();
+  // default 120 s (WebKit took 78 s in a passing run). With 0.25.0 a slow CI runner took just
+  // over the slow budget of 360 s (6.1 min, Chromium; 1.5 min here), so it gets 10 minutes.
+  test.setTimeout(600_000);
 
   await scenario(context, 'an SVG saves as <stem>.vectorcraft, the document, twice; Export As SVG under the opened name stays an export', async (page, downloads) => {
     const app = await openInHost(page, `?target=vectorcraft&name=${SVG}`);

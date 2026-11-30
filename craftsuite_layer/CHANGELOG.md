@@ -14,6 +14,13 @@ Each GitHub release takes its text from the section whose heading matches the ve
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-11-30
+
+### Changed
+
+- No changes to the app. Released together with translators 0.8.1, which are tested with
+  VectorCraft 0.25.0 and FigCraft 0.19.0 and read the preferences of PdfCraft 0.23.0.
+
 ## [0.8.0] - 2026-11-30
 
 ### Removed

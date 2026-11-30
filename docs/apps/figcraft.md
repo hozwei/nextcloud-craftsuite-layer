@@ -62,6 +62,8 @@ Save, Save As and Export did nothing in the browser
   `<document name>.figcraft` (`engine/src/cmd/file/save.rs` `save_to`). A save is never an update
   of the opened bytes. The file is a zip with `document.json` (deflated, with the header
   `"format":"figcraft"`), `images/<sha256>`, an optional `thumbnail.png` and the version history.
+  Since 0.19.0 its entries are ZIP64 entries: sizes of `0xffffffff` in the headers, the real ones
+  in the ZIP64 extra field, which the adapter reads (as for TextureCraft).
 - Every download goes through `web.rs` `download`: a Blob (`application/octet-stream`) behind an
   `<a download>` that is clicked and removed, its URL revoked after 40 s.
 - Exports have other names or types: Export page as PNG (`<page name>.png`), the Export… dialog
