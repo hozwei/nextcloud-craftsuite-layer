@@ -33,7 +33,8 @@ picker the web build refuses; a clock read that panics in WebAssembly).
   empty language ("System") and follows the browser's, which the adapter now accepts.
 - MaterialCraft tests: each page starts with the modal Home window of 0.5.0 turned off (it takes
   every shortcut until it is closed with the pointer), the pointer targets of the `Save package`
-  window, and the second Save as in a page of its own (0.5.0 opens that window once per start).
+  window, and the second Save as in a page of its own (0.5.0 opens that window once per start;
+  the `ui` test, now with two starts, is marked slow).
 - TextureCraft tests: 0.7.0 leaves no project after File > Close, so the contract test saves a
   mesh opened from the disk as the other project; the pointer targets of the File menu and the
   new `Mesh Export Options` window.

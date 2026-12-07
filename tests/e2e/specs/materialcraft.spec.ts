@@ -527,6 +527,9 @@ async function secondSaveAs(context: BrowserContext, page: Page, app: Frame, dow
 }
 
 test('ui: Save as and the \'Save package\' window with the pointer', { tag: '@ui' }, async ({ context, page }) => {
+  // Since 0.5.0 two starts of MaterialCraft (see secondSaveAs), which take over 2 minutes on a CI
+  // runner's software renderer.
+  test.slow();
   const downloads = trackDownloads(page);
   const app = await openInHost(page, 'craftsuite-probe.mcraft');
 
