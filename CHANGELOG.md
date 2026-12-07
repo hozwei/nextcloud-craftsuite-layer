@@ -23,6 +23,10 @@ picker the web build refuses; a clock read that panics in WebAssembly).
 
 ### Fixed
 
+- A failed preload of the app's `.wasm` is reported as a load failure only if a second request for
+  the file (`HEAD`) fails too. The loaders of TextureCraft 0.7 and MaterialCraft 0.5 fetch their
+  gzip-compressed `.wasm` themselves, and on a second start the preload could fail while the app
+  loaded: the host got a startup error for an app that was running.
 - MaterialCraft 0.5.0 and later: the host's language reaches MaterialCraft again. The adapter
   follows `materialcraft/config.toml` (`[prefs]` `language`), where 0.5.0 keeps its settings, and
   still `ui` for earlier releases; a language the user picked stays.

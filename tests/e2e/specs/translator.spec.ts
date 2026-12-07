@@ -546,6 +546,19 @@ test('load failures: each way the app can fail to load is reported to the host',
   }
 });
 
+test('load failures: a preload that fails while the file is there is no failure', { tag: '@cross-browser' }, async ({ page }) => {
+  // The first request for the file fails (the preload), later ones succeed: the translator asks
+  // once more before it reports, and the app starts.
+  let requests = 0;
+  await page.route(`${APP}/stub/flaky_bg.wasm`, (route) => (requests++ === 0
+    ? route.abort()
+    : route.fulfill({ body: route.request().method() === 'HEAD' ? '' : Buffer.from([0, 0x61, 0x73, 0x6d]), contentType: 'application/wasm' })));
+  await openHost(page, { 'app-mode': 'preload-once' });
+  await waitForMessage(page, { type: 'ready' });
+  expect(requests, 'the preload and the translator\'s second request').toBeGreaterThanOrEqual(2);
+  expect(await errors(page)).toEqual([]);
+});
+
 test('host settings: the language in the frame\'s fragment reaches the adapter before the app, and a reload keeps it', { tag: '@cross-browser' }, async ({ page, context }) => {
   // The test adapter 'shows' these languages and also makes the page report the one it applies as
   // the browser's (util.preferLanguages), which the stub notes as it starts, after the translator.

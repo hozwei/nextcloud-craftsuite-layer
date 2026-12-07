@@ -212,7 +212,7 @@ Startup errors:
 | `message` | Cause |
 |---|---|
 | `the app registered no drop target` | The app started but registered no `drop` listener within `data-drop-target-timeout` (default: the adapter's `dropTargetTimeout`, otherwise 3 seconds), for example PdfCraft without WebGL2. |
-| `the app failed to load: <detail>` | Before the app started, the page got an error event (a script error, a `<script>` that failed to load, a preload that failed) or an unhandled promise rejection. |
+| `the app failed to load: <detail>` | Before the app started, the page got an error event (a script error, a `<script>` that failed to load, a preload that failed and whose file a second request, `HEAD`, does not get either) or an unhandled promise rejection. |
 | `the app did not start in time` | No start and no such error within `data-startup-timeout` after the page's `load` event, for example because a Content-Security-Policy blocks the app's inline module script. |
 | `the app did not get ready in time` | The app started and registered its drop target, but the adapter's `started` check did not finish within `data-startup-timeout` after the start. |
 | `the app failed to start: <detail>` | Reported by an adapter's `started` check: the app's page says why it cannot run (VectorCraft without WebGL2, for example). Other texts may come from an adapter's check too. |
@@ -232,7 +232,7 @@ start (`the app failed to start: ...`) and have deadlines of their own. How the 
 |---|---|---|
 | The `.wasm` file is missing (HTTP 404), cannot be compiled (a `script-src` without `'wasm-unsafe-eval'`), or the browser has no WebAssembly | The loader's top-level `await` rejects, which the browser reports as an error event | `the app failed to load: <detail>` |
 | The loader's `import` of the app's JavaScript fails (missing file or network error) | An error event of the module script | `the app failed to load: <detail>` |
-| The `.wasm` preload fails | An error event of the preload. Chromium and WebKit report only network errors there (they fire `load` for a 404, which then fails as in the first row); Firefox also reports a 404 through the preload. The JavaScript `modulepreload` reports a 404 in every engine. | `the app failed to load: <detail>` |
+| The `.wasm` preload fails | An error event of the preload. Chromium and WebKit report only network errors there (they fire `load` for a 404, which then fails as in the first row); Firefox also reports a 404 through the preload. The JavaScript `modulepreload` reports a 404 in every engine. Since 0.8.2 the translator then asks for the file once more (`HEAD`, without cache) and reports only if that fails too: a preload can fail while the app's own request succeeds (seen with the loaders of TextureCraft 0.7 and MaterialCraft 0.5, which fetch a gzip-compressed `.wasm` themselves, on a second start). | `the app failed to load: <detail>` |
 | The inline module script is blocked (a `script-src` without its hash or `'unsafe-inline'`) | Nothing: the script never runs, and the browser reports only a policy violation | `the app did not start in time` |
 | The app starts without WebGL2 | `TrunkApplicationStarted`, but no `drop` listener | `the app registered no drop target` |
 

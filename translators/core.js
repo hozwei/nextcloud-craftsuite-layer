@@ -155,10 +155,25 @@
     setTimeout(() => startupFailure('the app registered no drop target'), wait);
     setTimeout(() => { if (!appReadyNow) startupFailure('the app did not get ready in time', true); }, STARTUP_TIMEOUT_MS);
   });
+  const nativeFetch = window.fetch;
   nativeAddEventListener.call(window, 'error', (event) => {
     const t = event.target;
-    const fatal = event instanceof ErrorEvent || (t && (t.tagName === 'SCRIPT' || (t.tagName === 'LINK' && /preload/.test(t.rel))));
-    if (!appStarted && fatal) startupFailure('the app failed to load: ' + (event.message || t.href || t.src || 'resource error'));
+    const preload = !(event instanceof ErrorEvent) && t && t.tagName === 'LINK' && /preload/.test(t.rel);
+    const fatal = event instanceof ErrorEvent || (t && t.tagName === 'SCRIPT') || preload;
+    if (appStarted || !fatal) return;
+    const failure = 'the app failed to load: ' + (event.message || t.href || t.src || 'resource error');
+    if (!preload || typeof nativeFetch !== 'function') {
+      startupFailure(failure);
+      return;
+    }
+    // A preload can fail while the app's own request for the same file succeeds (TextureCraft 0.7
+    // and MaterialCraft 0.5, whose loaders fetch the gzip-compressed .wasm themselves, on a second
+    // start): ask the server for the file once more, and report only if that fails too. HEAD,
+    // because a GET of the same URL is answered from the failed preload; a server that refuses
+    // HEAD is reported as before.
+    nativeFetch.call(window, t.href, { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' }).then((response) => {
+      if (!response.ok && !appStarted) startupFailure(failure);
+    }, () => { if (!appStarted) startupFailure(failure); });
   }, true);
   nativeAddEventListener.call(window, 'unhandledrejection', (event) => {
     if (!appStarted) startupFailure('the app failed to load: ' + String(event.reason));

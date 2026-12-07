@@ -20,7 +20,8 @@ Each GitHub release takes its text from the section whose heading matches the ve
 
 - No changes to the app. Released together with translators 0.8.2, which are tested with
   VectorCraft 0.25.2, FilmCraft 0.21.1, FigCraft 0.20.0, TextureCraft 0.7.1 and MaterialCraft
-  0.5.0 and pass the host's language to TextureCraft 0.7 and MaterialCraft 0.5 again.
+  0.5.0, pass the host's language to TextureCraft 0.7 and MaterialCraft 0.5 again, and no longer
+  report a startup error when only the preload of an app's `.wasm` failed.
 
 ## [0.8.1] - 2026-11-30
 

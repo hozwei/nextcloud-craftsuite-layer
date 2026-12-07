@@ -34,6 +34,9 @@
 //   mode=noload-preload    preload the wasm from ./missing_bg.wasm and never start; the test makes
 //                          the request fail (Chromium and WebKit report a failed preload only
 //                          for a network error, not for an HTTP error status)
+//   mode=preload-once      preload ./flaky_bg.wasm and start normally; the test makes the first
+//                          request for it fail and later ones succeed (a preload that fails
+//                          although the file is there)
 //   delay=<ms>             time the simulated wasm takes to load (default 50)
 //   file=<url>             open this file at startup, like PdfCraft's ?file= (no translator needed)
 //
@@ -315,6 +318,10 @@
       break;
     case 'noload-rejection':
       wasmLoaded().then(() => Promise.reject(new Error('stub could not instantiate its wasm module')));
+      break;
+    case 'preload-once':
+      document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', href: './flaky_bg.wasm', crossOrigin: 'anonymous' }));
+      wasmLoaded().then(() => new Promise((resolve) => setTimeout(resolve, 3000))).then(() => { attach(); started(); });
       break;
     case 'noload-preload':
       document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', href: './missing_bg.wasm', crossOrigin: 'anonymous' }));
