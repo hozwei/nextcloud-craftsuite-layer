@@ -7,7 +7,8 @@
  * rules below follow from it is described in docs/apps/materialcraft.md. Source references are to
  * the v0.3.0 tag, under crates/ (web_files.rs is ui-egui/src/web_files.rs).
  *  - index.html is a Trunk loader that dispatches TrunkApplicationStarted; eframe's drop listener
- *    is on canvas#materialcraft_canvas, so the core's defaults fit. The app starts with a new
+ *    is on canvas#materialcraft_canvas. Since 0.5.0 it may come later than the core's default
+ *    wait for it (dropTargetTimeout below). The app starts with a new
  *    package, 'Untitled package', and its Home window; it can hold several packages.
  *  - A dropped package (.mcraft, .sbs, or the zip of an SBS download) opens as a package of its own
  *    and becomes the active one (web_files.rs load_now, engine/src/file_cmds.rs open_bytes), with
@@ -24,7 +25,8 @@
  *  - New packages are named 'Untitled package', the sample 'Atomic sample'. A package file stores
  *    no identity of its package.
  *  - The interface language: the one stored with the interface settings in localStorage ('ui', as
- *    RON, prefs.language), else the browser's (navigator.language); it writes them with the
+ *    RON, prefs.language; since 0.5.0 'materialcraft/config.toml', TOML, [prefs] language), else
+ *    the browser's (navigator.language); it writes them with the
  *    language it started in (ui-egui/src/material_craft_app.rs, state/prefs.rs, i18n.rs).
  *
  * Rule: a download is the document only if it has the name a save of the opened file gets
@@ -34,6 +36,13 @@
 (() => {
   'use strict';
   if (!window.craftsuiteLayer) return; // core inactive (not framed, not configured, no https)
+
+  // The startup timeout core.js was given on its tag (data-startup-timeout, else its 60 s).
+  const startupTimeout = (() => {
+    const tag = document.querySelector('script[data-allowed-origins]');
+    const n = Number(tag && tag.dataset.startupTimeout);
+    return Number.isFinite(n) && n > 0 ? n : 60000; // as core.js reads it
+  })();
 
   // The languages the web build shows (0.3.0), BCP 47 tag -> MaterialCraft's code.
   const LANGUAGES = { en: 'en', ar: 'ar' };
@@ -70,35 +79,72 @@
   const rootSbs = (name) => (lower(name).endsWith('.mcraft') ? 'package.sbs' : name.slice(0, -'_sbs.zip'.length) + '.sbs');
 
   // The language MaterialCraft stores. It writes its interface settings, prefs.language among
-  // them, to localStorage 'ui' (RON) with the language it started in, and from then on starts in
-  // that one. So the host's language would apply only once. The adapter keeps, under a key of its
-  // own, the language it had MaterialCraft start in; while the stored one is that, MaterialCraft
-  // reads the host's language instead. A language the user picks in MaterialCraft is another one:
-  // the adapter's key goes, and MaterialCraft's own rule applies, as for a language stored before
-  // this adapter. Returns whether MaterialCraft starts in `code`.
-  const UI_KEY = 'ui';
+  // them, with the language it started in, and from then on starts in that one: up to 0.4 to
+  // localStorage 'ui' (eframe's RON), since 0.5.0 to the settings store of craft-libs, the TOML
+  // text in localStorage 'materialcraft/config.toml', key 'language' of the table [prefs]
+  // (ui-egui/src/material_craft_app.rs StartOptions::web, settings.rs; it imports 'ui' once when
+  // config.toml is missing, and writes config.toml about every 30 s). So the host's language
+  // would apply only once. The adapter keeps, under a key of its own, the language it had
+  // MaterialCraft start in; while the stored one is that, MaterialCraft reads the host's language
+  // instead. A language the user picks in MaterialCraft is another one: the adapter's key goes,
+  // and MaterialCraft's own rule applies, as for a language stored before this adapter. Returns
+  // whether MaterialCraft starts in `code`.
   const OWN_KEY = 'craftsuite-layer:materialcraft:language';
   // prefs.language in eframe's RON (Prefs puts it first; codes have no quotes or backslashes).
-  const LANGUAGE = /(\bprefs:\(\s*language:\s*)"([^"\\]*)"/;
+  const RON_LANGUAGE = /(\bprefs:\(\s*language:\s*)"([^"\\]*)"/;
+  // In config.toml: the line `language = "<code>"` of the standard table [prefs], as the store
+  // writes it (toml_edit, one key per line). Any other form gives null: the file stays as it is.
+  const TOML_LANGUAGE = /^(\s*language\s*=\s*)"([A-Za-z0-9_-]*)"(\s*(#.*)?)$/;
+  const tomlLine = (text) => {
+    const lines = text.split('\n');
+    let table = '';
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i].replace(/\r$/, '');
+      const header = /^\s*\[\s*([A-Za-z0-9_.-]+)\s*\]\s*(#.*)?$/.exec(l);
+      if (/^\s*\[/.test(l)) table = header ? header[1] : '?';
+      else if (table === 'prefs' && TOML_LANGUAGE.test(l)) return { lines, i, language: TOML_LANGUAGE.exec(l)[2] };
+    }
+    return null;
+  };
+  const FORMATS = {
+    ui: {
+      read: (value) => {
+        const match = RON_LANGUAGE.exec(value);
+        return match ? match[2] : null;
+      },
+      write: (value, code) => value.replace(RON_LANGUAGE, (_, head) => `${head}"${code}"`),
+    },
+    'materialcraft/config.toml': {
+      read: (value) => {
+        const found = tomlLine(value);
+        return found ? found.language : null;
+      },
+      write: (value, code) => {
+        const { lines, i } = tomlLine(value);
+        const cr = lines[i].endsWith('\r') ? '\r' : '';
+        lines[i] = lines[i].replace(/\r$/, '').replace(TOML_LANGUAGE, (_, head, _old, rest) => `${head}"${code}"${rest}`) + cr;
+        return lines.join('\n');
+      },
+    },
+  };
   const followHost = (code) => {
     const storage = window.localStorage;
     const { getItem, setItem, removeItem } = Storage.prototype;
-    const stored = (value) => {
-      const match = typeof value === 'string' ? LANGUAGE.exec(value) : null;
-      return match ? match[2] : null;
-    };
-    const current = stored(getItem.call(storage, UI_KEY));
+    const stored = (key, value) => (Object.hasOwn(FORMATS, key) && typeof value === 'string' ? FORMATS[key].read(value) : null);
+    // The settings MaterialCraft reads: config.toml where it is, else 'ui' (imported once).
+    const settingsKey = getItem.call(storage, 'materialcraft/config.toml') !== null ? 'materialcraft/config.toml' : 'ui';
+    const current = stored(settingsKey, getItem.call(storage, settingsKey));
     if (current !== null && current !== code && current !== getItem.call(storage, OWN_KEY)) return false;
     Storage.prototype.getItem = function (key) {
       const value = getItem.call(this, key);
-      if (this !== storage || key !== UI_KEY || value === null) return value;
-      const language = stored(value);
+      if (this !== storage || value === null) return value;
+      const language = stored(key, value);
       if (language === null || language === code || language !== getItem.call(storage, OWN_KEY)) return value;
-      return value.replace(LANGUAGE, (_, head) => `${head}"${code}"`);
+      return FORMATS[key].write(value, code);
     };
     Storage.prototype.setItem = function (key, value) {
-      if (this === storage && key === UI_KEY) {
-        const language = stored(String(value));
+      if (this === storage && Object.hasOwn(FORMATS, key)) {
+        const language = stored(key, String(value));
         if (language === code) setItem.call(storage, OWN_KEY, code);
         else if (language !== null) removeItem.call(storage, OWN_KEY);
       }
@@ -109,6 +155,10 @@
 
   window.craftsuiteLayer.register({
     app: 'materialcraft',
+    // Since 0.5.0 (UI on the craft framework) MaterialCraft installs its drop listener only once
+    // the first frames are drawn, which takes several seconds under a software renderer; a
+    // browser without WebGL2 is then reported this much later.
+    dropTargetTimeout: startupTimeout,
     // An opened package saves under its path (see the header): a .mcraft under its own name, an
     // .sbs as '<stem>_sbs.zip'. If that is not the opened name, the host keeps the file and stores
     // the saves in a new file next to it.

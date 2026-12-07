@@ -34,6 +34,7 @@ release with a web build; `minVersion` is 0.5.0.
   timeout, 60 s by default).
 - Over the sample it shows a start window (New project…, Open…, Continue with the sample project);
   it stays open when a file is opened, and keys and the pointer still reach the app behind it.
+  Since 0.7.0 it starts with no project open and no start window; a dropped file opens at once.
 - It renders with wgpu: WebGPU where the browser has it, else WebGL2 with a notice at the top;
   `?webgl` forces WebGL2. It ships no service worker and has no autosave in the browser. It keeps
   its interface settings in `localStorage` (below) and nothing of the project.
@@ -67,7 +68,8 @@ release with a web build; `minVersion` is 0.5.0.
 - Exports have other names or types: Export Textures… (a PNG per map, or
   `<project>_textures.zip`), Export Mesh… (`<project>.glb`, `.usdz` or `.obj`).
 - New projects are named `Untitled` (New project…, File > Close), the sample `Material Ball`, so
-  they save as `Untitled.tcraft` and `Material_Ball.tcraft`. A project file stores no identity of
+  they save as `Untitled.tcraft` and `Material_Ball.tcraft`. Since 0.7.0 File > Close leaves no
+  project, and New Project… asks for a mesh first (the project is then named after it). A project file stores no identity of
   its project (no id, no creation time).
 
 **Language**
@@ -77,7 +79,9 @@ release with a web build; `minVersion` is 0.5.0.
   as JSON to `localStorage` `ui.json`, with `prefs.language` the language it started in, reads
   them back to check the write, and from then on starts in the stored language
   (`ui-egui/src/lib.rs` `new`, `ui_state_store.rs`). A stored state without a language means
-  English, not the browser's (`state.rs` `Prefs`).
+  English, not the browser's (`state.rs` `Prefs`). Since 0.7.0 the app stores an empty language,
+  "System", unless the user picks one, and then follows the browser's language at every start;
+  the adapter lets it (the host's language reaches it through `navigator.language`).
 - Its catalogs: `en`, `fr`, `de`, `es`, `pt-BR`, `it`, `ja`, `zh-Hans`, `ko`, `ar`. The web build
   carries fonts for Japanese and Arabic; `ko` and `zh-Hans` show no letters there (checked in
   Chromium), so the adapter leaves them out.
@@ -166,18 +170,18 @@ and `pdfcraft.spec.ts`; this spec checks what depends on TextureCraft. Its heade
 
 | Test | What it checks |
 |---|---|
-| `contract` | The handshake with the served app version (no startup error while the sample bakes) and the open of `craftsuite-probe.tcraft`; an edit saved with Ctrl+S arrives as the document, and Save as (Ctrl+Shift+S) after another edit too; the save of the new project File > Close leaves (`Untitled.tcraft`) arrives as a new file; nothing becomes a browser download, also not after the deadlines for the host's confirmation and result. |
+| `contract` | The handshake with the served app version (no startup error while the sample bakes) and the open of `craftsuite-probe.tcraft`; an edit saved with Ctrl+S arrives as the document, and Save as (Ctrl+Shift+S) after another edit too; the save of another project arrives as a new file (up to 0.6 the one File > Close leaves, `Untitled.tcraft`; since 0.7.0, where Close leaves no project, a mesh opened from the disk, `craftsuite-mesh.tcraft`); nothing becomes a browser download, also not after the deadlines for the host's confirmation and result. |
 | `saved-as` | A file whose project is named otherwise (with a space) saves under that name made file-safe, as the document, twice; `Untitled.tcraft` saves as a new file; a project from the disk (File > Open…) that saves under the opened name is a new file; the "+ New" blank, stamped for `blank.tcraft`, opens and its first save is the document. |
-| `language` (`@language`) | The host's `de` reaches the frame as `navigator.language`, `ready` reports `de`, and TextureCraft stores `de`; at the next start the host's `fr` replaces it; a language the user picked (`it`) stays, and `ready` reports none. |
-| `ui` (`@ui`) | The menu bar with the pointer: File > Save saves the document; File > Export Mesh… > Wavefront OBJ arrives as a new file. |
+| `language` (`@language`) | The host's `de` reaches the frame as `navigator.language`, `ready` reports `de`, and TextureCraft stores `de` (since 0.7.0 an empty language, "System"); at the next start the host's `fr` replaces it; a language the user picked (`it`) stays, and `ready` reports none. |
+| `ui` (`@ui`) | The menu bar with the pointer: File > Save saves the document; File > Export Mesh… (since 0.7.0 through its `Mesh Export Options` window) > Wavefront OBJ arrives as a new file. |
 
 The edit is Layers > Instantiate across texture sets (Ctrl+Shift+D): the selected layer, the
 fixture's marker layer, gets one more linked instance each time. Under a Mac user agent (WebKit's)
 egui takes Cmd for Ctrl, so the spec presses the key the user agent calls for. TextureCraft opens
 a dropped file a few frames later; the spec waits until the Layers panel changes. The `saved-as`
 and `language` tests start the app several times and are marked slow. Only the `ui` test clicks
-with the pointer; its positions are in the spec's `AT` table, measured on 0.5.0 at a 1400x900
-viewport with the locale `en-US`. When a new release fails the canary:
+with the pointer; its positions are in the spec's `AT` table, measured on 0.5.0 and, where 0.7.0
+moved them, on 0.7.1, at a 1400x900 viewport with the locale `en-US`. When a new release fails the canary:
 
 - **Contract tests fail.** The release changed something the translator relies on: the drop
   routing, the project name in `project.json`, `save_project` and its file-safe names, the

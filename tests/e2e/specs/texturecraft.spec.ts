@@ -9,7 +9,7 @@
 //              (its project has the file's name); an edit saved with Ctrl+S arrives as the
 //              document under the opened name, a TextureCraft project with the edit, and Save as
 //              (Ctrl+Shift+S) after another edit is the document again; the save of the new
-//              project File > Close leaves ('Untitled') arrives as a new file; nothing becomes a
+//              project File > Close leaves ('Untitled'; since 0.7.0 a mesh opened after it) arrives as a new file; nothing becomes a
 //              download, also not after the deadlines for the host's confirmation and result
 //   saved-as   names: a file whose project has another name saves under that name, made
 //              file-safe, as the document, and so does the next save; Untitled.tcraft cannot be
@@ -52,6 +52,19 @@ const SHORT_RESULT = 3000;
 // Where `npm run craft:fetch` records the selected builds, as in server/serve.mjs.
 const SELECTED = path.resolve(fileURLToPath(new URL('../../..', import.meta.url)),
   process.env.CRAFT_BUILDS_DIR || '.craft-builds', 'selected.json');
+// Whether the build this run serves is 0.7.0 or later: it starts without a project, File > Close
+// leaves none, an empty stored language follows the browser, and the File menu has more rows.
+const NEWER = (() => {
+  const version = (JSON.parse(readFileSync(SELECTED, 'utf8')) as Record<string, string>).texturecraft ?? '';
+  const [major = 0, minor = 0] = version.split('.').map(Number);
+  return major > 0 || minor >= 7;
+})();
+// A mesh from the user's disk: one textured square, which TextureCraft opens as a new project
+// named after the file.
+const MESH = {
+  name: 'craftsuite-mesh.obj',
+  buffer: Buffer.from('v 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nvt 0 0\nvt 1 0\nvt 1 1\nvt 0 1\nvn 0 0 1\nf 1/1/1 2/2/1 3/3/1\nf 1/1/1 3/3/1 4/4/1\n'),
+};
 
 // What the test host records in window.__host (tests/e2e/host/host.js).
 interface HostSave {
@@ -144,12 +157,15 @@ type Box = { x: number; y: number; width: number; height: number };
 const AT = {
   // The menu bar: File, after the app's mark.
   file: (b: Box) => ({ x: b.x + 44, y: b.y + 13 }),
-  // File menu: Save, after New project..., Open..., Open sample project..., Close and a separator.
-  fileSave: (b: Box) => ({ x: b.x + 60, y: b.y + 166 }),
+  // File menu: Save, after New project..., Open..., Open sample project..., Close and a separator
+  // (since 0.7.0 also Recent Projects and more separators).
+  fileSave: (b: Box) => (NEWER ? { x: b.x + 73, y: b.y + 214 } : { x: b.x + 60, y: b.y + 166 }),
   // File menu: Export Mesh..., the last row before the separator above Quit.
-  fileExportMesh: (b: Box) => ({ x: b.x + 82, y: b.y + 400 }),
+  fileExportMesh: (b: Box) => (NEWER ? { x: b.x + 94, y: b.y + 392 } : { x: b.x + 82, y: b.y + 400 }),
   // The Export mesh window: Wavefront OBJ (.obj), the third of its buttons.
   exportObj: (b: Box) => ({ x: b.x + 652, y: b.y + 419 }),
+  // Since 0.7.0 a 'Mesh Export Options' window comes first: its Export button, at the bottom right.
+  meshOptionsExport: (b: Box) => ({ x: b.x + 895, y: b.y + 455 }),
 };
 
 function appFrame(page: Page): Frame {
@@ -198,13 +214,24 @@ async function instantiateMarker(page: Page, app: Frame) {
   });
 }
 
-// File > Close (Ctrl+F4): the project is closed and a new one, 'Untitled', takes its place.
+// File > Close (Ctrl+F4): the project is closed and a new one, 'Untitled', takes its place (since
+// 0.7.0 no project).
 async function closeProject(page: Page, app: Frame) {
   await test.step('ui: File > Close (Ctrl+F4)', async () => {
     const before = await page.locator('#app').screenshot({ caret: 'initial', scale: 'css' });
     await shortcut(page, app, 'F4');
-    await untilChanged(page, app, before, 'the new project shows');
+    await untilChanged(page, app, before, 'the project is closed');
   });
+}
+
+// Another project than the opened one, and the name it saves under. Up to 0.6 File > Close
+// leaves a new project, 'Untitled'; since 0.7.0 it leaves none, and a mesh from the user's disk
+// (File > Open...) makes the new project, named after the file.
+async function anotherProject(page: Page, app: Frame) {
+  await closeProject(page, app);
+  if (!NEWER) return 'Untitled.tcraft';
+  await openFromDisk(page, app, MESH);
+  return 'craftsuite-mesh.tcraft';
 }
 
 // File > Open... (Ctrl+O) with a file from the user's disk, through the browser's file picker: it
@@ -348,6 +375,10 @@ async function storedLanguage(app: Frame, not: string | null = null) {
   return language;
 }
 
+// What TextureCraft stores for a language it started in: that language, since 0.7.0 nothing (an
+// empty language, "System": it follows the browser's, through which the host's reaches it).
+const stores = (code: string) => (NEWER ? '' : code);
+
 // ---------------------------------------------------------------------------------------------
 
 test('contract: an allowed host opens the file and stores every save, nothing is downloaded', async ({ page }) => {
@@ -387,11 +418,11 @@ test('contract: an allowed host opens the file and stores every save, nothing is
     expectSavedProject(bytes, 2);
   });
 
-  await test.step('the save of the new project File > Close leaves, Untitled.tcraft, arrives as a new file', async () => {
-    await closeProject(page, app);
+  await test.step('the save of another project arrives as a new file', async () => {
+    const name = await anotherProject(page, app);
     await shortcut(page, app, 's');
     const { save, bytes } = await hostSave(page, 3);
-    expectExport(save, 'Untitled.tcraft');
+    expectExport(save, name);
     expect(textureProject(bytes).markers, 'not the opened project').toBe(0);
   });
 
@@ -469,7 +500,7 @@ test('language: the host\'s language reaches TextureCraft and replaces the one i
     const app = await openInHost(page, 'craftsuite-probe.tcraft', '&lang=de');
     expect.soft((await hostRecord(page)).readies[0]?.language, 'the language ready reported').toBe('de');
     expect.soft(await app.evaluate(() => navigator.language), 'the frame\'s navigator.language').toBe('de');
-    expect(await storedLanguage(app), 'the language TextureCraft stored').toBe('de');
+    expect(await storedLanguage(app), 'the language TextureCraft stored').toBe(stores('de'));
     await page.close();
   });
 
@@ -477,7 +508,7 @@ test('language: the host\'s language reaches TextureCraft and replaces the one i
     const page = await context.newPage();
     const app = await openInHost(page, 'craftsuite-probe.tcraft', '&lang=fr');
     expect.soft((await hostRecord(page)).readies[0]?.language, 'the language ready reported').toBe('fr');
-    expect(await storedLanguage(app, 'de'), 'the language TextureCraft stored').toBe('fr');
+    expect(await storedLanguage(app, 'de'), 'the language TextureCraft stored').toBe(stores('fr'));
     await page.close();
   });
 
@@ -506,6 +537,14 @@ test('language: the host\'s language reaches TextureCraft and replaces the one i
   });
 });
 
+// Since 0.7.0: Export in the 'Mesh Export Options' window that File > Export Mesh... shows before
+// the Export mesh window.
+async function meshOptions(page: Page, app: Frame) {
+  if (!NEWER) return;
+  await clickApp(page, app, 'Export in the \'Mesh Export Options\' window', AT.meshOptionsExport);
+  await settle(page.locator('#app'), app); // the Export mesh window
+}
+
 test('ui: File > Save and File > Export Mesh... with the pointer', { tag: '@ui' }, async ({ page }) => {
   // TextureCraft draws slowly on a CI runner's software renderer: a test takes over 2 minutes there.
   test.slow();
@@ -527,6 +566,7 @@ test('ui: File > Save and File > Export Mesh... with the pointer', { tag: '@ui' 
     await settle(page.locator('#app'), app);
     await clickApp(page, app, 'Export Mesh... in the File menu', AT.fileExportMesh);
     await settle(page.locator('#app'), app); // the Export mesh window
+    await meshOptions(page, app);
     await clickApp(page, app, 'Wavefront OBJ (.obj)', AT.exportObj);
     const { save, bytes } = await hostSave(page, 2);
     expectExport(save, 'craftsuite-probe.obj');

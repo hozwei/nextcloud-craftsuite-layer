@@ -47,18 +47,18 @@ opens them in the app ([docs/nextcloud-app.md](docs/nextcloud-app.md#new-files))
 |---|---|---|---|
 | PdfCraft | 0.22.0 | `pdf` | none |
 | PhotoCraft | 0.23.1 | `psd` `psb` `pcraft` `tga` `png` `jpg` `jpeg` `webp` `gif` `bmp` `tif` `tiff` `ico` `heic` `heif` | `psd` `psb` `pcraft` `tga` |
-| VectorCraft | 0.25.0 | `vectorcraft` `drawcraft` `ai` `eps` `svgz` `dxf` `svg` `emf` `wmf` `pdf` | `vectorcraft` `drawcraft` `eps` `svgz` `dxf` |
+| VectorCraft | 0.25.2 | `vectorcraft` `drawcraft` `ai` `eps` `svgz` `dxf` `svg` `emf` `wmf` `pdf` | `vectorcraft` `drawcraft` `eps` `svgz` `dxf` |
 | DesignCraft | 0.22.0 | `designcraft` `idml` | `designcraft` `idml` |
 | WordCraft | 0.19.1 | `docx` `docm` `dotx` `dotm` `doc` `dot` `odt` `rtf` | none |
 | GridCraft | 0.20.0 | `xlsx` `xlsm` `ods` `csv` | none |
 | DeckCraft | 0.20.0 | `deckcraft` `pptx` `potx` `ppsx` | `deckcraft` |
 | CADCraft | 0.21.0 | `dxf` | `dxf` (instead of VectorCraft when both are set up) |
-| FilmCraft | 0.21.0 | `fcproj` | `fcproj` |
+| FilmCraft | 0.21.1 | `fcproj` | `fcproj` |
 | EffectCraft | 0.26.0 | `ecproj` | `ecproj` |
 | SoundCraft | 0.21.0 | `scraftz` | `scraftz` |
-| FigCraft | 0.19.0 | `figcraft` | `figcraft` |
-| TextureCraft | 0.6.1 | `tcraft` | `tcraft` |
-| MaterialCraft | 0.4.1 | `mcraft` | `mcraft` |
+| FigCraft | 0.20.0 | `figcraft` | `figcraft` |
+| TextureCraft | 0.7.1 | `tcraft` | `tcraft` |
+| MaterialCraft | 0.5.0 | `mcraft` | `mcraft` |
 
 FilmCraft and EffectCraft open their project files; a project refers to its media, which are not
 in the file. SoundCraft opens the sessions it saves in the browser, a `.scraftz` bundle with the
@@ -104,7 +104,7 @@ The app is not in the Nextcloud App Store. Each
 | `SHA256SUMS` | The checksums of both |
 
 ```sh
-v=0.8.1
+v=0.8.2
 base=https://github.com/hozwei/nextcloud-craftsuite-layer/releases/download/v$v
 curl -fL --remote-name-all "$base/craftsuite_layer-$v.tar.gz" \
   "$base/craftsuite-layer-hosting-$v.tar.gz" "$base/SHA256SUMS"

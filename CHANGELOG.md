@@ -13,6 +13,31 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-07
+
+The Craft releases of 2026-12-06 and 2026-12-07 are tested where they work: VectorCraft 0.25.2,
+FilmCraft 0.21.1, FigCraft 0.20.0, TextureCraft 0.7.1 and MaterialCraft 0.5.0 (`apps.json`).
+PdfCraft (0.23.2), PhotoCraft (0.24.2) and WordCraft (0.20.2) stay at 0.22.0, 0.23.1 and 0.19.1:
+their new releases still fail in the browser with or without the layer (export through a save
+picker the web build refuses; a clock read that panics in WebAssembly).
+
+### Fixed
+
+- MaterialCraft 0.5.0 and later: the host's language reaches MaterialCraft again. The adapter
+  follows `materialcraft/config.toml` (`[prefs]` `language`), where 0.5.0 keeps its settings, and
+  still `ui` for earlier releases; a language the user picked stays.
+- MaterialCraft 0.5.0 and later: no provisional startup error while the app is still starting. It
+  installs its drop listener later than before (several seconds under a software renderer), so the
+  adapter waits for it as long as for the whole start, as for TextureCraft.
+- TextureCraft 0.7.0 and later: the host's language reaches TextureCraft again. 0.7.0 stores an
+  empty language ("System") and follows the browser's, which the adapter now accepts.
+- MaterialCraft tests: each page starts with the modal Home window of 0.5.0 turned off (it takes
+  every shortcut until it is closed with the pointer), the pointer targets of the `Save package`
+  window, and the second Save as in a page of its own (0.5.0 opens that window once per start).
+- TextureCraft tests: 0.7.0 leaves no project after File > Close, so the contract test saves a
+  mesh opened from the disk as the other project; the pointer targets of the File menu and the
+  new `Mesh Export Options` window.
+
 ## [0.8.1] - 2026-11-30
 
 The Craft releases of 2026-11-30 are tested where they work: VectorCraft 0.25.0 and FigCraft

@@ -26,6 +26,8 @@
  *  - The interface language: on the first start the browser's (navigator.language), then the one
  *    stored with the interface settings in localStorage ('ui.json', prefs.language), which the
  *    app writes with the language it started in (ui-egui/src/lib.rs new, i18n.rs os_language).
+ *    Since 0.7.0 it stores an empty language ("System") unless the user picks one, and then
+ *    follows the browser's at every start.
  *
  * Rule: a download is the document only if it has the name a save of the opened file gets
  * (savedName), that name is not a new project's, no file from the user would save under it, and
@@ -214,7 +216,9 @@
       }
     };
     const current = stored(getItem.call(storage, UI_KEY));
-    if (current && current.language !== code && current.language !== getItem.call(storage, OWN_KEY)) return false;
+    // Since 0.7.0 an empty language is the "System" choice, the browser's language, which the
+    // host's reaches through navigator.language; TextureCraft keeps it empty.
+    if (current && current.language !== '' && current.language !== code && current.language !== getItem.call(storage, OWN_KEY)) return false;
     Storage.prototype.getItem = function (key) {
       const value = getItem.call(this, key);
       if (this !== storage || key !== UI_KEY || value === null) return value;

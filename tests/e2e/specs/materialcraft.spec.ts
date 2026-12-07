@@ -51,6 +51,13 @@ const SHORT_RESULT = 3000;
 // Where `npm run craft:fetch` records the selected builds, as in server/serve.mjs.
 const SELECTED = path.resolve(fileURLToPath(new URL('../../..', import.meta.url)),
   process.env.CRAFT_BUILDS_DIR || '.craft-builds', 'selected.json');
+// Whether the build this run serves is 0.5.0 or later: UI on the craft framework, settings in
+// config.toml, a modal Home window, and a 'Save package' window in the middle.
+const NEWER = (() => {
+  const version = (JSON.parse(readFileSync(SELECTED, 'utf8')) as Record<string, string>).materialcraft ?? '';
+  const [major = 0, minor = 0] = version.split('.').map(Number);
+  return major > 0 || minor >= 5;
+})();
 
 // What the test host records in window.__host (tests/e2e/host/host.js).
 interface HostSave {
@@ -108,6 +115,20 @@ const test = baseTest.extend<{ diagnostics: void }>({
 // Pinned: the @ui click positions depend on the layout, and MaterialCraft's labels on the language.
 test.use({ viewport: { width: 1400, height: 900 }, locale: 'en-US' });
 
+// Since 0.5.0 MaterialCraft's Home window is modal: it stays over an opened package and takes the
+// keys until it is closed with the pointer (Escape does not close it). The tests drive the app with
+// its shortcuts, so each page starts with "Show at startup" off, as a user who unticked it, by a
+// settings file holding only that preference (craft-libs settings store, see translators/
+// materialcraft.js); MaterialCraft fills in the rest. Earlier releases do not read this file.
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(({ origin, key }) => {
+    if (location.origin !== origin) return;
+    try {
+      if (localStorage.getItem(key) === null) localStorage.setItem(key, 'schema_version = 1\n\n[prefs]\nshowHome = false\n');
+    } catch { /* no storage: the Home window shows */ }
+  }, { origin: APP_ORIGIN, key: SETTINGS_TOML });
+});
+
 // The browser downloads of a page, from now on.
 function trackDownloads(page: Page) {
   const downloads: Download[] = [];
@@ -137,15 +158,17 @@ async function scenario(context: BrowserContext, title: string, body: (page: Pag
 
 type Box = { x: number; y: number; width: number; height: number };
 
-// Pointer targets (measured on MaterialCraft 0.3.0), relative to the app frame at the pinned
-// viewport. This is the only layout knowledge in this file; when a release moves something, fix
-// it here.
+// Pointer targets (measured on MaterialCraft 0.3.0; NEWER on 0.5.0), relative to the app frame at
+// the pinned viewport. This is the only layout knowledge in this file; when a release moves
+// something, fix it here.
 const AT = {
-  // The 'Save package' window, at the top left: the type 'SBS XML Package (*.sbs)', the first.
-  sbsType: (b: Box) => ({ x: b.x + 33, y: b.y + 117 }),
-  // Its Download button, below the types; one line lower with the SBS type, which adds a hint.
-  download: (b: Box) => ({ x: b.x + 58, y: b.y + 175 }),
-  downloadSbs: (b: Box) => ({ x: b.x + 58, y: b.y + 194 }),
+  // The 'Save package' window: the type 'SBS XML Package (*.sbs)', the first. Up to 0.4 at the
+  // top left; since 0.5.0 a window in the middle of the app.
+  sbsType: (b: Box) => (NEWER ? { x: b.x + 482, y: b.y + 364 } : { x: b.x + 33, y: b.y + 117 }),
+  // Its Download button, below the types. Up to 0.4 one line lower with the SBS type, which adds
+  // a hint; since 0.5.0 at the bottom right, with the hint always beside the SBS type.
+  download: (b: Box) => (NEWER ? { x: b.x + 882, y: b.y + 428 } : { x: b.x + 58, y: b.y + 175 }),
+  downloadSbs: (b: Box) => (NEWER ? { x: b.x + 882, y: b.y + 428 } : { x: b.x + 58, y: b.y + 194 }),
 };
 
 function appFrame(page: Page): Frame {
@@ -328,16 +351,28 @@ function expectNoDownloads(downloads: Download[]) {
   expect(downloads.map((d) => d.suggestedFilename()), 'browser downloads').toEqual([]);
 }
 
-// prefs.language in MaterialCraft's settings, which it keeps in localStorage 'ui' as RON.
+// prefs.language in MaterialCraft's settings: up to 0.4 in localStorage 'ui' as RON, since 0.5.0
+// in 'materialcraft/config.toml' as TOML (table [prefs]), which wins where it is.
+const SETTINGS_TOML = 'materialcraft/config.toml';
 const LANGUAGE_RON = /\bprefs:\(\s*language:\s*"([^"]*)"/;
+const LANGUAGE_TOML = /^\[prefs\]\s*$(?:\n(?!\[).*)*?\n\s*language\s*=\s*"([^"]*)"/m;
+const PATTERNS = { toml: SETTINGS_TOML, ron: LANGUAGE_RON.source, tomlLanguage: LANGUAGE_TOML.source };
+
+// The language MaterialCraft keeps in the frame's origin, or null (run in the app's origin).
+function languageIn(app: Frame) {
+  return app.evaluate(({ toml, ron, tomlLanguage }) => {
+    const settings = localStorage.getItem(toml);
+    if (settings !== null) return new RegExp(tomlLanguage, 'm').exec(settings)?.[1] ?? null;
+    return new RegExp(ron).exec(localStorage.getItem('ui') || '')?.[1] ?? null;
+  }, PATTERNS);
+}
 
 // The interface language MaterialCraft stored in the frame's origin, once it has stored one that
-// is not `not`. It writes its settings on its own schedule.
+// is not `not`. It writes its settings on its own schedule (since 0.5.0 about every 30 s).
 async function storedLanguage(app: Frame, not: string | null = null) {
   let language: string | null = null;
-  await expect.poll(async () => (language = await app.evaluate((pattern) =>
-    new RegExp(pattern).exec(localStorage.getItem('ui') || '')?.[1] ?? null, LANGUAGE_RON.source)) !== null && language !== not,
-  { message: 'MaterialCraft stored its settings', timeout: 60_000 }).toBe(true);
+  await expect.poll(async () => (language = await languageIn(app)) !== null && language !== not,
+    { message: 'MaterialCraft stored its settings', timeout: 60_000 }).toBe(true);
   return language;
 }
 
@@ -463,10 +498,12 @@ test('language: the host\'s language reaches MaterialCraft and replaces the one 
     // origin without the app, which would write its settings again as it closes.
     const page = await context.newPage();
     await page.goto(`${APP_ORIGIN}/materialcraft/craftsuite-layer/core.js`);
-    await page.evaluate((pattern) => {
-      localStorage.setItem('ui', localStorage.getItem('ui')!.replace(new RegExp(pattern), (match, code: string) => match.replace(`"${code}"`, '"ar"')));
+    await page.evaluate(({ toml, ron, tomlLanguage }) => {
+      const key = localStorage.getItem(toml) !== null ? toml : 'ui';
+      const pattern = new RegExp(key === toml ? tomlLanguage : ron, 'm');
+      localStorage.setItem(key, localStorage.getItem(key)!.replace(pattern, (match, code: string) => match.replace(`"${code}"`, '"ar"')));
       localStorage.removeItem('craftsuite-layer:materialcraft:language');
-    }, LANGUAGE_RON.source);
+    }, PATTERNS);
     await page.close();
   });
 
@@ -474,13 +511,22 @@ test('language: the host\'s language reaches MaterialCraft and replaces the one 
     const page = await context.newPage();
     const app = await openInHost(page, 'craftsuite-probe.mcraft', '&lang=en');
     expect.soft((await hostRecord(page)).readies[0]?.language, 'ready reports no language: the app keeps its own').toBeNull();
-    expect(await app.evaluate((pattern) => new RegExp(pattern).exec(localStorage.getItem('ui') || '')?.[1], LANGUAGE_RON.source),
-      'the language MaterialCraft reads').toBe('ar');
+    expect(await languageIn(app), 'the language MaterialCraft reads').toBe('ar');
     await page.close();
   });
 });
 
-test('ui: Save as and the \'Save package\' window with the pointer', { tag: '@ui' }, async ({ page }) => {
+// Where the @ui test's second Save as runs: 0.5.0 opens the 'Save package' window only once per
+// start (neither Ctrl+Shift+S nor File > Save as... opens it again after its Download), so from
+// 0.5.0 on in a new page with the file opened anew; there it is the page's first save.
+async function secondSaveAs(context: BrowserContext, page: Page, app: Frame, downloads: Download[]) {
+  if (!NEWER) return { p: page, a: app, n: 2, more: downloads };
+  const p = await context.newPage();
+  const more = trackDownloads(p);
+  return { p, a: await openInHost(p, 'craftsuite-probe.mcraft'), n: 1, more };
+}
+
+test('ui: Save as and the \'Save package\' window with the pointer', { tag: '@ui' }, async ({ context, page }) => {
   const downloads = trackDownloads(page);
   const app = await openInHost(page, 'craftsuite-probe.mcraft');
 
@@ -492,17 +538,19 @@ test('ui: Save as and the \'Save package\' window with the pointer', { tag: '@ui
     expectDocument(save, 'craftsuite-probe.mcraft');
     expectSavedPackage(bytes, 0);
     expect(materialPackage(bytes).identifier, 'the package the window saved').toBe('craftsuite-probe');
+    expectNoDownloads(downloads);
   });
 
   await test.step('Save as > SBS XML Package > Download arrives as a new file', async () => {
-    await shortcut(page, app, 'Shift+S');
-    await settle(page.locator('#app'), app);
-    await clickApp(page, app, 'SBS XML Package (*.sbs)', AT.sbsType);
-    await settle(page.locator('#app'), app); // the hint below the types
-    await clickApp(page, app, 'Download in the \'Save package\' window', AT.downloadSbs);
-    const { save, bytes } = await hostSave(page, 2);
+    const { p, a, n, more } = await secondSaveAs(context, page, app, downloads);
+    await shortcut(p, a, 'Shift+S');
+    await settle(p.locator('#app'), a);
+    await clickApp(p, a, 'SBS XML Package (*.sbs)', AT.sbsType);
+    await settle(p.locator('#app'), a); // the hint below the types
+    await clickApp(p, a, 'Download in the \'Save package\' window', AT.downloadSbs);
+    const { save, bytes } = await hostSave(p, n);
     expectExport(save, 'craftsuite-probe_sbs.zip');
     expectSavedPackage(bytes, 0, 'craftsuite-probe.sbs');
-    expectNoDownloads(downloads);
+    expectNoDownloads(more);
   });
 });

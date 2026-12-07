@@ -24,7 +24,7 @@
       "description": { "en": "Draw vector graphics and logos, SVG included", "de": "Vektorgrafiken und Logos zeichnen, auch SVG" },
       "color": "#e8573f",
       "minVersion": "0.9.0",
-      "tested": "0.25.0"
+      "tested": "0.25.2"
     },
     "designcraft": {
       "name": "DesignCraft",
@@ -72,7 +72,7 @@
       "description": { "en": "Edit videos and film projects", "de": "Videos und Filmprojekte schneiden" },
       "color": "#8b5cf6",
       "minVersion": "0.6.0",
-      "tested": "0.21.0"
+      "tested": "0.21.1"
     },
     "effectcraft": {
       "name": "EffectCraft",
@@ -97,7 +97,7 @@
       "description": { "en": "Design interfaces and prototypes", "de": "Oberflächen und Prototypen gestalten" },
       "color": "#02da96",
       "minVersion": "0.12.1",
-      "tested": "0.19.0"
+      "tested": "0.20.0"
     },
     "texturecraft": {
       "name": "TextureCraft",
@@ -105,7 +105,7 @@
       "description": { "en": "Paint textures and materials on 3D models", "de": "Texturen und Materialien auf 3D-Modelle malen" },
       "color": "#c2672b",
       "minVersion": "0.5.0",
-      "tested": "0.6.1"
+      "tested": "0.7.1"
     },
     "materialcraft": {
       "name": "MaterialCraft",
@@ -113,7 +113,7 @@
       "description": { "en": "Build procedural materials from node graphs", "de": "Prozedurale Materialien aus Knotengraphen bauen" },
       "color": "#178a9c",
       "minVersion": "0.3.0",
-      "tested": "0.4.1"
+      "tested": "0.5.0"
     }
   }
 }

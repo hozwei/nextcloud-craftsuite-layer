@@ -27,10 +27,19 @@ is 0.3.0.
 
 - `index.html` is Trunk's loader: it preloads the 14 MB `.wasm` (which holds back `load`), imports
   the glue, awaits the module and dispatches `TrunkApplicationStarted`. eframe registers its drop
-  listener on `canvas#materialcraft_canvas` a fraction of a second later; the core's defaults fit.
+  listener on `canvas#materialcraft_canvas` a fraction of a second later. Since 0.5.0 (the UI moved
+  onto the craft framework, the `.wasm` is gzip-compressed and unpacked by the loader) it can take
+  several seconds under a software renderer, longer than the core's default wait for it, so the
+  adapter sets `dropTargetTimeout` to the startup timeout, as for TextureCraft.
 - The app starts with a new package, `Untitled package`, and its Home window over it; the window
-  stays open when a file is opened, and keys and the pointer still reach the app behind it. It
-  can hold several packages at once (the explorer at the top left lists them).
+  stays open when a file is opened. Up to 0.4 keys and the pointer still reach the app behind it;
+  since 0.5.0 the window is modal: the opened package shows behind it, but no shortcut (Ctrl+S
+  either) works until the user closes it with its close button (Escape does not close it). "Show
+  at startup" in the window (`showHome` in the settings) turns it off. It can hold several
+  packages at once (the explorer at the top left lists them).
+- In 0.5.0 the `Save package` window opens only once per start: after its Download, neither
+  Ctrl+Shift+S nor File > Save as… opens it again (seen in Chromium, with and without a host; an
+  app fault). A later Save of a package with a path still saves at once.
 - It ships no service worker and has no autosave in the browser. It keeps its interface settings
   in `localStorage` (below) and nothing of the packages.
 
@@ -63,10 +72,14 @@ is 0.3.0.
 
 **Language**
 
-- The interface language is the one stored with the interface settings, which eframe keeps as
-  RON in `localStorage` `ui` (`prefs:(language:"…"`, `ui-egui/src/material_craft_app.rs`,
-  `state/prefs.rs`), else the browser's (`ui-egui/src/i18n.rs` `os_language`). The app writes the
-  settings with the language it started in, and from then on starts in that one.
+- The interface language is the one stored with the interface settings, else the browser's
+  (`ui-egui/src/i18n.rs` `os_language`). Up to 0.4 eframe keeps them as RON in `localStorage` `ui`
+  (`prefs:(language:"…"`, `ui-egui/src/material_craft_app.rs`, `state/prefs.rs`). Since 0.5.0 they
+  are the settings store of craft-libs: the TOML text in `localStorage`
+  `materialcraft/config.toml`, key `language` of the table `[prefs]` (`material_craft_app.rs`
+  `StartOptions`, `settings.rs`); when that file is missing, the app imports `ui` once and leaves
+  it. It writes the file about every 30 seconds. The app writes the settings with the language it
+  started in, and from then on starts in that one.
 - Its catalogs: `en` and `ar`. Arabic shows in the web build (checked in Chromium).
 
 ## How the adapter classifies
@@ -95,7 +108,8 @@ language with `util.preferLanguages`, which the first start reads. As with
 [TextureCraft](texturecraft.md#how-the-adapter-classifies), the adapter keeps the language it had
 the app start in under a key of its own (`craftsuite-layer:materialcraft:language`); while the
 stored language is that one, the app reads the host's language instead (in the RON, only
-`prefs.language` changes). A language the user picks in MaterialCraft (Edit > Preferences) drops
+`prefs.language` changes; in `config.toml`, only the `language` line of `[prefs]`, and a file of
+another form stays as it is). The adapter follows `config.toml` where it is, else `ui`. A language the user picks in MaterialCraft (Edit > Preferences) drops
 the adapter's key and stays; `language` then returns `null`.
 
 ## Known gaps
@@ -142,14 +156,17 @@ and `pdfcraft.spec.ts`; this spec checks what depends on MaterialCraft. Its head
 | `contract` | The handshake with the served app version and the open of `craftsuite-probe.mcraft`; an edit saved with Ctrl+S arrives as the document, and the next one too; a package from the disk (File > Open…) saves under its own name as a new file; nothing becomes a browser download, also not after the deadlines for the host's confirmation and result. |
 | `saved-as` | An opened `.sbs` saves as `<stem>_sbs.zip`, as the document, twice; `Untitled package.mcraft` saves as a new file; the "+ New" blank opens and its first save is the document. |
 | `language` (`@language`) | The host's `ar` reaches the frame as `navigator.language`, `ready` reports `ar`, and MaterialCraft stores `ar`; at the next start the host's `en` replaces it; a language the user picked stays, and `ready` reports none. |
-| `ui` (`@ui`) | Save as (Ctrl+Shift+S) and the pointer in the `Save package` window: Download as a MaterialCraft Project is the document; as an SBS XML Package it arrives as a new file. |
+| `ui` (`@ui`) | Save as (Ctrl+Shift+S) and the pointer in the `Save package` window: Download as a MaterialCraft Project is the document; as an SBS XML Package it arrives as a new file (since 0.5.0 in a second page, because the window opens only once per start). |
 
 The edit is Select all (Ctrl+A) and Duplicate (Ctrl+D) in the open graph, which doubles its nodes.
 Under a Mac user agent (WebKit's) egui takes Cmd for Ctrl, so the spec presses the key the user
 agent calls for. MaterialCraft opens a dropped file a few frames later; the spec waits until the
 explorer changes. Save as always asks in the `Save package` window, which only the pointer
 operates reliably, so it is in the `ui` test; its positions are in the spec's `AT` table, measured
-on 0.3.0 at a 1400x900 viewport with the locale `en-US`. When a new release fails the canary:
+on 0.3.0 and, for 0.5.0 and later (the window in the middle), on 0.5.0, at a 1400x900 viewport
+with the locale `en-US`. Since 0.5.0 each page of the spec starts with a `config.toml` that holds
+only `showHome = false`, as for a user who unticked "Show at startup": the modal Home window
+would otherwise take every shortcut. When a new release fails the canary:
 
 - **Contract tests fail.** The release changed something the translator relies on: the drop
   routing, the path a dropped package gets, `PackageSave`, the download helper or the file format.

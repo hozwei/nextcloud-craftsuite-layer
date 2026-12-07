@@ -271,10 +271,10 @@ Pull request #2263 proposes `window.photocraft` and a `postMessage` API enabled 
 | What | Where | Current |
 |---|---|---|
 | Protocol | `version` in every message | 1 |
-| Translator | `LAYER_VERSION` in `translators/core.js`, reported as `layerVersion` in `hello` and `ready` | 0.8.1 |
-| Nextcloud app | `<version>` in `craftsuite_layer/appinfo/info.xml` | 0.8.1, Nextcloud 34 and 35 |
-| Release | the tag `v<version>` | v0.8.1 |
-| Supported apps, their oldest and tested versions | `apps.json` ([hosting.md](hosting.md#the-app-list)) | PdfCraft 0.22.0, PhotoCraft 0.23.1, VectorCraft 0.25.0, DesignCraft 0.22.0, WordCraft 0.19.1, GridCraft 0.20.0, DeckCraft 0.20.0, CADCraft 0.21.0, FilmCraft 0.21.0, EffectCraft 0.26.0, SoundCraft 0.21.0, FigCraft 0.19.0, TextureCraft 0.6.1, MaterialCraft 0.4.1 (tested; the oldest is `minVersion`) |
+| Translator | `LAYER_VERSION` in `translators/core.js`, reported as `layerVersion` in `hello` and `ready` | 0.8.2 |
+| Nextcloud app | `<version>` in `craftsuite_layer/appinfo/info.xml` | 0.8.2, Nextcloud 34 and 35 |
+| Release | the tag `v<version>` | v0.8.2 |
+| Supported apps, their oldest and tested versions | `apps.json` ([hosting.md](hosting.md#the-app-list)) | PdfCraft 0.22.0, PhotoCraft 0.23.1, VectorCraft 0.25.2, DesignCraft 0.22.0, WordCraft 0.19.1, GridCraft 0.20.0, DeckCraft 0.20.0, CADCraft 0.21.0, FilmCraft 0.21.1, EffectCraft 0.26.0, SoundCraft 0.21.0, FigCraft 0.20.0, TextureCraft 0.7.1, MaterialCraft 0.5.0 (tested; the oldest is `minVersion`) |
 
 The translator and the Nextcloud app share one version number, and a release carries both: the
 app, and the translators with the injector for the hosting
