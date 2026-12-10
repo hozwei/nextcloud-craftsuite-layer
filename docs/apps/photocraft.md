@@ -122,8 +122,10 @@ Photoshop file.
   (`crates/ui-egui/src/links.rs:24-32`): on the web, without a platform service, through
   `ctx.open_url` with a new tab, which eframe opens with `window.open` and target `_blank`
   (eframe `src/web/mod.rs:351-358`).
-- Since 0.7.0 the names on About > Contributors open the same way
-  (`crates/ui-egui/src/credits.rs:330-339`). Up to 0.6.0 they were egui hyperlinks, which eframe
+- From 0.7.0 to 0.23 the names on About > Contributors open the same way
+  (`crates/ui-egui/src/credits.rs:330-339`). Since 0.24.0 the About dialog comes from the craft
+  framework (`credits.rs`, `HostedAbout`): its link row still opens through `links.rs`, the names
+  on its Contributors tab open nothing. Up to 0.6.0 they were egui hyperlinks, which eframe
   opens with target `_self`; in a frame that would replace the editor, so the translator opens
   such links in a new window. PhotoCraft 0.8.2 has no link with `_self` left; the core's link
   checks (schemes, `noopener` for other origins) still apply to all of them.
@@ -411,7 +413,7 @@ contract tests; the canary runs them apart from the `language` test (tagged `@la
 | `another type` | `probe.png` opened: Ctrl+S arrives as the document `probe.psd` with the open's `openId`, and so does the second Ctrl+S; Quick Export as PNG, under the opened file's own name, is an export. A different `probe.psd` opened with File > Open, and in Chromium one dropped from the desktop on the menu bar (where it opens as a tab; on the canvas 0.10.0 places it as a layer), saves as an export. `Untitled-1.png` opened (the PNG fixture under that name): its own save and that of a new document (File > New, Enter), both `Untitled-1.psd`, arrive as exports. The blank of the "+ New" entry in Files (`craftsuite_layer/assets/blank.psd`) opens, and its first Ctrl+S, without an edit, arrives as the document `blank.psd` (no `follows`) and not as a browser download. |
 | `startup` | An IndexedDB that never answers, and since 0.17.0 a download of the app (`app/*.part-*`) held back for 16 s: PhotoCraft takes drops only after 10 s (26 s), and the host gets no error, then `ready` and `delivered`. |
 | `language` | The host's `de` (`lang=de`): `ready` reports `de`, the stored `interface.language` and the adapter's mark are `de`, and the palette runs `Öffnen` (File > Open in German), which opens the file picker. Then, with no PhotoCraft running, `fr` is stored as the user's own choice, and PhotoCraft starts again with the host's `de`: `ready` reports `null`, `fr` stays, and the palette runs `Ouvrir` (File > Open in French). |
-| `ui` (`@ui`) | The paths that need pointer clicks: File > Save in the menu bar saves the document; the Export button of the Export As dialog exports `probe.png`; the first name on About > Contributors (a link, with target `_blank` since 0.7.0) opens a new window and the editor stays. |
+| `ui` (`@ui`) | The paths that need pointer clicks: File > Save in the menu bar saves the document; the Export button of the Export As dialog exports `probe.png`; the first name on About > Contributors (a link, with target `_blank` since 0.7.0; since 0.24.0 the GitHub link on the About tab) opens a new window and the editor stays. |
 
 A test with several scenarios (`another type`, `ui`) runs each in a page of its own and reports
 every scenario that fails as `scenario failed: <title>`, not only the first. The drop from the

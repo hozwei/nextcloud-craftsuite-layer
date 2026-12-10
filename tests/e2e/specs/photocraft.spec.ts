@@ -27,7 +27,8 @@
 //                 the host's de: ready reports none, and PhotoCraft shows French ('Ouvrir')
 //   ui (@ui)      the paths that need pointer clicks: File > Save in the menu bar saves the
 //                 document; the Export button of the Export As dialog exports a new file;
-//                 PhotoCraft's own link (About > Contributors) opens a new window, the editor stays
+//                 PhotoCraft's own link (About > Contributors, since 0.24 About > GitHub) opens a new
+//                 window, the editor stays
 //
 // A daily canary runs this file against every new PhotoCraft release, so the steps that drive the
 // app (section "UI") are kept apart from the checks of what the host and the browser see
@@ -36,6 +37,7 @@
 // @ui also clicks with the pointer: a moved button fails it without the translator being at fault.
 
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -64,6 +66,13 @@ const SELECTED = path.resolve(fileURLToPath(new URL('../../..', import.meta.url)
 // interface.language), and the code the adapter wrote there last (translators/photocraft.js).
 const PREFS_KEY = 'photocraft.preferences';
 const LANGUAGE_MARK = 'craftsuite-layer:photocraft:language';
+// Whether the build this run serves is 0.24.0 or later: its Export As dialog has a Scale All
+// section and puts Cancel before Export, and its About dialog is narrower (see AT).
+const V024 = (() => {
+  const version = (JSON.parse(readFileSync(SELECTED, 'utf8')) as Record<string, string>).photocraft ?? '';
+  const [major = 0, minor = 0] = version.split('.').map(Number);
+  return major > 0 || minor >= 24;
+})();
 
 // What the test host records in window.__host (tests/e2e/host/host.js).
 interface HostSave {
@@ -192,12 +201,19 @@ const AT = {
   // Windows and Linux order, last in the macOS order (Cancel Export; see platformIsMac()). 0.10.0
   // added the Color Profile rows, which moved the buttons down from +188, and 0.12.0 the Embed
   // Color Profile row, from +229.
-  exportButton: (b: Box, mac: boolean) => ({ x: b.x + b.width / 2 + (mac ? 258 : 164), y: b.y + b.height / 2 + 245 }),
+  // 0.24.0 added the Scale All rows and puts Export (Export…) last on every platform.
+  exportButton: (b: Box, mac: boolean) => (V024
+    ? { x: b.x + b.width / 2 + 287, y: b.y + b.height / 2 + 276 }
+    : { x: b.x + b.width / 2 + (mac ? 258 : 164), y: b.y + b.height / 2 + 245 }),
   // About PhotoCraft, a modal centred in the frame and sized to its tab. On the About tab: the
-  // Contributors tab, second in its tab row.
+  // Contributors tab, second in its tab row (up to 0.23).
   aboutContributorsTab: (b: Box) => ({ x: b.x + b.width / 2 - 239, y: b.y + b.height / 2 - 77 }),
   // On the Contributors tab (a taller modal): the first name in the list, a link to a profile.
   firstContributor: (b: Box) => ({ x: b.x + b.width / 2 - 320, y: b.y + b.height / 2 - 20 }),
+  // 0.24.0 and later: the About dialog comes from the craft framework, whose Contributors tab
+  // lists names that open nothing; the app's own links are the row under the Discord button
+  // (credits.rs HostedAbout). There: GitHub, the second.
+  aboutGithubLink: (b: Box) => ({ x: b.x + b.width / 2 + 31, y: b.y + b.height / 2 + 44 }),
 };
 
 // Shortcuts, from menu_catalog.rs. Its Cmd is Ctrl or Meta in the browser (eframe web input.rs).
@@ -488,6 +504,9 @@ test('contract: an opened PSD is saved back as the document, an export is a new 
 });
 
 test('another type: an opened PNG is saved as <stem>.psd, the document; a same-named file from elsewhere never is', async ({ context, browserName }) => {
+  // Its scenarios start the app anew each: on a slow runner (0.24.4: 2.0 min, 0.24.5: over the
+  // 2 min limit) they need more than the default timeout.
+  test.slow();
   await scenario(context, 'Ctrl+S saves an opened PNG as probe.psd, the document, and so does the next Ctrl+S; a PNG export under the opened name is a new file', async (page, downloads) => {
     const app = await openInHost(page, PROBE_PNG);
     await editAndSave(page, app, KEY.invert, KEY.save);
@@ -671,9 +690,14 @@ test('ui: File > Save, the Export As dialog and About > Contributors with the po
     const app = await openInHost(page, PROBE_PSD);
     await runCommand(page, app, 'About PhotoCraft', PALETTE);
     await settle(page.locator('#app'), app); // the About dialog
-    await clickApp(page, app, 'the Contributors tab of About', AT.aboutContributorsTab);
-    await settle(page.locator('#app'), app);
-    const opened = await followLink(page, app, 'the first contributor\'s link', AT.firstContributor);
+    let opened: Page;
+    if (V024) {
+      opened = await followLink(page, app, 'the GitHub link of About', AT.aboutGithubLink);
+    } else {
+      await clickApp(page, app, 'the Contributors tab of About', AT.aboutContributorsTab);
+      await settle(page.locator('#app'), app);
+      opened = await followLink(page, app, 'the first contributor\'s link', AT.firstContributor);
+    }
     await expect(opened, 'the link opened in the new window').toHaveURL(/^https:\/\//);
     await opened.close();
     expect(app.isDetached(), 'the app frame is still there').toBe(false);

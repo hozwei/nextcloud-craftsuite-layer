@@ -13,6 +13,21 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-10
+
+PhotoCraft 0.24.5, VectorCraft 0.25.3 and TextureCraft 0.7.3 are tested (`apps.json`). PdfCraft
+(0.23.2) and WordCraft (0.21.0) stay at 0.22.0 and 0.19.1: their export still asks for a save
+picker that the web build refuses, with or without the layer.
+
+### Changed
+
+- Tests: PhotoCraft 0.24's pointer targets. Its Export As dialog has Scale All rows and puts
+  Export last, and its About dialog comes from the craft framework, whose Contributors tab lists
+  names that open nothing; the @ui test follows the GitHub link on the About tab instead. The
+  pointer targets of earlier releases stay.
+- Tests: PhotoCraft's "another type" test has a longer timeout; its scenarios start the app anew
+  each and took about two minutes on a slow runner.
+
 ## [0.8.2] - 2026-12-07
 
 The Craft releases of 2026-12-06 and 2026-12-07 are tested where they work: VectorCraft 0.25.2,
@@ -857,7 +872,9 @@ DeckCraft 0.6.1, FilmCraft 0.7.2, LightCraft 0.7.1 and EffectCraft 0.9.2 are the
 - Documentation: an index (`docs/README.md`), architecture, protocol, security, hosting,
   development, the Nextcloud app, and one page per Craft app.
 
-[Unreleased]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.1...main
+[Unreleased]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.3...main
+[0.8.3]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.2...v0.8.3
+[0.8.2]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.7.4...v0.8.0
 [0.7.4]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.7.3...v0.7.4
