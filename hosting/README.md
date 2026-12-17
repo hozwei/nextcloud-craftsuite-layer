@@ -206,15 +206,17 @@ with:
 
 - `Content-Security-Policy: frame-ancestors` from `CRAFTSUITE_ALLOWED_ORIGINS`, the same variable
   the injector reads, on every response;
-- `public, max-age=31536000, immutable` only for `*.js` and `*.wasm` whose names end in Trunk's
-  content hash (`-[0-9a-f]{8,16}(_bg)?\.(js|wasm)$`, such as
+- `public, max-age=31536000, immutable` only for `*.js`, `*.wasm` and `*.wasm.bin` whose names
+  end in Trunk's content hash (`-[0-9a-f]{8,16}(_bg)?\.(js|wasm|wasm\.bin)$`, such as
   `pdfcraft-web-9fbc20856b2df0f8_bg.wasm`), `Cache-Control: no-cache` for everything else:
   `index.html`, `sw.js`, `craftsuite-layer/`, and the JavaScript and WebAssembly of FilmCraft
   and EffectCraft, whose names stay the same from one release to the next
   (`effectcraft_web.js`, `worker.js`, ...). An `immutable` cache would keep their old versions
   for a year after an update under the same `/<app>/` path
   ([docs/hosting.md](../docs/hosting.md#caching));
-- `application/wasm` for `.wasm` (from nginx's `mime.types`), `font/ttf` and `font/otf` for
+- `application/wasm` for `.wasm` (from nginx's `mime.types`); FigCraft's `.wasm.bin` (0.21.0 and
+  later, WebAssembly compressed with gzip that the page decompresses itself) as it is, with
+  `application/octet-stream` and without `Content-Encoding`; `font/ttf` and `font/otf` for
   fonts, `text/javascript` for `.mjs`, and `charset=utf-8` for HTML;
 - `gzip_static` for the files the updater compressed, gzip on the fly for the rest;
 - `X-Content-Type-Options: nosniff`, no `X-Frame-Options`, 404 for hidden files.

@@ -24,7 +24,7 @@ server {
   absolute_redirect off;   # relative redirects (/pdfcraft -> /pdfcraft/) behind a proxy
   charset utf-8;           # text/html; charset=utf-8
 
-  include /etc/nginx/mime.types;   # has application/wasm for .wasm
+  include /etc/nginx/mime.types;   # has application/wasm for .wasm, application/octet-stream for .bin
   types {
     font/ttf ttf;
     font/otf otf;
@@ -59,8 +59,10 @@ server {
   # pdfcraft-web-9fbc20856b2df0f8.js and pdfcraft-web-9fbc20856b2df0f8_bg.wasm: new content gets
   # a new name, so browsers may keep them for a year. Trunk writes the 64-bit hash in hex
   # without leading zeros (vectorcraft-web-243cdb1020baca4.js has 15 digits), hence 8 to 16.
+  # FigCraft 0.21+ ships its WebAssembly gzip-compressed as figcraft-web-<hash>_bg.wasm.bin, which
+  # its page decompresses itself: served as it is (application/octet-stream, not in gzip_types).
   # In quotes because of the braces.
-  location ~ "-[0-9a-f]{8,16}(_bg)?\.(js|wasm)$" {
+  location ~ "-[0-9a-f]{8,16}(_bg)?\.(js|wasm|wasm\.bin)$" {
     add_header Cache-Control "public, max-age=31536000, immutable" always;
     add_header Content-Security-Policy "frame-ancestors ${CRAFTSUITE_ALLOWED_ORIGINS}" always;
     add_header X-Content-Type-Options "nosniff" always;

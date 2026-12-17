@@ -13,6 +13,14 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Hosting: FigCraft 0.21.0 and later ship their WebAssembly compressed with gzip as
+  `figcraft-web-<hash>_bg.wasm.bin`, which the page checks and decompresses itself. The nginx
+  template gives it the year-long cache of the other hashed files (before: `no-cache`, which
+  worked), and docs/hosting.md, hosting/README.md and docs/apps/figcraft.md say how to serve it:
+  as it is, `application/octet-stream`, without `Content-Encoding`, not compressed again.
+
 ## [0.8.3] - 2026-12-10
 
 PhotoCraft 0.24.5, VectorCraft 0.25.3 and TextureCraft 0.7.3 are tested (`apps.json`). PdfCraft

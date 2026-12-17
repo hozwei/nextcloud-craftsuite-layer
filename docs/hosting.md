@@ -191,12 +191,14 @@ with or without the layer. Another hosting does the same after unpacking, or ser
 |---|---|---|
 | all | `Content-Security-Policy: frame-ancestors https://cloud.example.com` | Only the allowed Nextcloud may frame the app. Use the same origins as `data-allowed-origins`. |
 | all | `X-Content-Type-Options: nosniff` | As in the upstream build's `_headers`. |
-| `*.js` and `*.wasm` with Trunk's content hash in the name, such as `pdfcraft-web-9fbc20856b2df0f8_bg.wasm` | `Cache-Control: public, max-age=31536000, immutable` | Their names change with their content. |
+| `*.js`, `*.wasm` and `*.wasm.bin` with Trunk's content hash in the name, such as `pdfcraft-web-9fbc20856b2df0f8_bg.wasm` | `Cache-Control: public, max-age=31536000, immutable` | Their names change with their content. |
 | everything else: `index.html`, `sw.js`, `craftsuite-layer/*`, and `*.js` and `*.wasm` without a hash in the name | `Cache-Control: no-cache` | Browsers revalidate them on every load, so a new release or translator takes effect at once (see [Caching](#caching)). |
 | `*.wasm` | `Content-Type: application/wasm` | Browsers compile WebAssembly while downloading only with this type. |
+| `*.wasm.bin` (FigCraft 0.21.0 and later) | `Content-Type: application/octet-stream`, no `Content-Encoding` | It is the WebAssembly compressed with gzip, which the page checks against its integrity value and decompresses itself (FigCraft's `HOSTING.md`). |
 
 - Do not send `X-Frame-Options`. It cannot allow another origin, so it would block Nextcloud.
-- Compress `.wasm`, `.js` and `.html` with gzip or Brotli. The `.wasm` files of the tested
+- Compress `.wasm`, `.js` and `.html` with gzip or Brotli, but not a `.wasm.bin`: it is gzip data
+  already, and the page expects exactly those bytes. The `.wasm` files of the tested
   releases have 15 to 60 MB; gzip at level 9 brings them to 30 to 40 % of that, Brotli at
   quality 11 to less than 30 %. The files do not change within a release, so compress them once
   when it is unpacked (with nginx: `gzip_static`) instead of on every request.
@@ -242,9 +244,10 @@ conditional request per file and load, answered with `304 Not Modified` while th
 unchanged.
 
 The other apps are Trunk builds. Trunk appends a hash of the content to the names of the
-JavaScript glue and the `.wasm`: a `-` and up to 16 hex digits before `.js` or `_bg.wasm`. It
+JavaScript glue and the `.wasm`: a `-` and up to 16 hex digits before `.js` or `_bg.wasm`
+(FigCraft 0.21.0 and later: `_bg.wasm.bin`). It
 drops leading zeros, so a hash can be shorter (VectorCraft 0.9.0's has 15 digits). The nginx
-template gives `immutable` to names that match `-[0-9a-f]{8,16}(_bg)?\.(js|wasm)$` and `no-cache`
+template gives `immutable` to names that match `-[0-9a-f]{8,16}(_bg)?\.(js|wasm|wasm\.bin)$` and `no-cache`
 to everything else. The pattern looks at the file name only, so EffectCraft's
 `snippets/effectcraft-web-c54b28d6bb55bd4b/js/host.js` is revalidated. Other files with a hash in
 the name, such as DeckCraft's icon `ai.storyteller.deckcraft-74e97653dd8dd002.png`, are
@@ -494,9 +497,10 @@ page frames the app, so:
   [Snippets a release lacks](#snippets-a-release-lacks))
 - [ ] `data-allowed-origins` and `frame-ancestors` list the same Nextcloud origins
 - [ ] No `X-Frame-Options`
-- [ ] `immutable` only on `*.js` and `*.wasm` with a content hash in the name; `no-cache` on
-  everything else (`index.html`, `sw.js`, `craftsuite-layer/`, the unhashed files of FilmCraft
-  and EffectCraft); `application/wasm` on `.wasm`
+- [ ] `immutable` only on `*.js`, `*.wasm` and `*.wasm.bin` with a content hash in the name;
+  `no-cache` on everything else (`index.html`, `sw.js`, `craftsuite-layer/`, the unhashed files of
+  FilmCraft and EffectCraft); `application/wasm` on `.wasm`; a `.wasm.bin` as it is, without
+  `Content-Encoding`
 - [ ] Behind a sign-in: the session cookie reaches the framed app, and the sign-in page sends
   `frame-ancestors`
 - [ ] Opened directly (not framed), the app works as usual; the translator is inactive

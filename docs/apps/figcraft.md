@@ -36,6 +36,11 @@ Save, Save As and Export did nothing in the browser
   worker and has no autosave in the browser (`ui-egui/src/app/files.rs` `auto_save_tick`: off on
   `wasm32`). It renders with wgpu: WebGPU where the browser has it, else WebGL2; `?webgl` forces
   WebGL2. The tests run without it.
+- Since 0.21.0 the WebAssembly comes compressed with gzip, as `figcraft-web-<hash>_bg.wasm.bin`
+  (14.8 MB; 30.0 MB unpacked), to stay under the 25 MiB per file of some static hosts. The loader
+  preloads and fetches it with an integrity value on the compressed bytes, decompresses it with
+  `DecompressionStream` and hands it to the glue as `application/wasm`. Nothing changes for the
+  translator.
 
 **Opening**
 
@@ -130,6 +135,9 @@ with `util.preferLanguages` before the app's module runs.
   `index.html` needs revalidation. Nothing besides the usual Trunk layout (`index.html`,
   `figcraft-web-<hash>.js`, `figcraft-web-<hash>_bg.wasm`, `snippets/`) is served. The default
   startup timeout fits.
+- 0.21.0 and later: `figcraft-web-<hash>_bg.wasm.bin` instead of the `.wasm`. Serve it as it is,
+  as `application/octet-stream` and without `Content-Encoding` (its `HOSTING.md`); do not compress
+  it again. Its name carries a content hash too ([hosting.md](../hosting.md#headers)).
 - `?webgl` forces WebGL2, `?control` installs `window.figcraft` (the page's control channel),
   `#join=` joins a live session. The configured app URL must have none of them; the adapter adds
   none.
