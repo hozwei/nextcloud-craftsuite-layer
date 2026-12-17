@@ -44,6 +44,7 @@
 // entry fails it without the translator being at fault.
 
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -75,6 +76,16 @@ const SHORT_RESULT = 3000;
 // Where `npm run craft:fetch` records the selected builds, as in server/serve.mjs.
 const SELECTED = path.resolve(fileURLToPath(new URL('../../..', import.meta.url)),
   process.env.CRAFT_BUILDS_DIR || '.craft-builds', 'selected.json');
+// Whether the build this run serves is 0.26.0 or later: on the web, the first Save of a new
+// document suggests a name no other open document on the page has ('Untitled-1-2.vectorcraft'
+// next to an opened 'Untitled-1.vectorcraft'; v0.26.0 ui-egui/src/io/save.rs
+// available_host_name), no longer the opened file's name; and its File menu, Save As dialog and
+// About > Contributors tab are laid out anew (see AT).
+const V026 = (() => {
+  const version = (JSON.parse(readFileSync(SELECTED, 'utf8')) as Record<string, string>).vectorcraft ?? '';
+  const [major = 0, minor = 0] = version.split('.').map(Number);
+  return major > 0 || minor >= 26;
+})();
 
 // What the test host records in window.__host (tests/e2e/host/host.js).
 interface HostSave {
@@ -180,19 +191,21 @@ const AT = {
   // File menu: Save (after Close and Close All), and Export, which opens a submenu on hover.
   // 0.23.0 added Show in Folder after Open Recent Files, a row higher up. 0.25.0 dropped the app
   // icon before Home (the menus moved 21 px left) and gave the menu a scroll arrow at its top.
-  fileSave: (b: Box) => ({ x: b.x + FILE.x + 11, y: b.y + FILE.y + 294 }),
-  fileExport: (b: Box) => ({ x: b.x + FILE.x + 16, y: b.y + FILE.y + 544 }),
+  // 0.26.0: the menu is shorter, Save and Export sit higher, and the Export submenu opens
+  // downward from its row.
+  fileSave: (b: Box) => ({ x: b.x + FILE.x + 11, y: b.y + FILE.y + (V026 ? 257 : 294) }),
+  fileExport: (b: Box) => ({ x: b.x + FILE.x + 16, y: b.y + FILE.y + (V026 ? 475 : 544) }),
   // File > Export submenu: Export As SVG..., third after Export for Screens and Export As.
-  exportAsSvg: (b: Box) => ({ x: b.x + FILE.x + 280, y: b.y + FILE.y + 486 }),
+  exportAsSvg: (b: Box) => ({ x: b.x + FILE.x + 280, y: b.y + FILE.y + (V026 ? 523 : 486) }),
   // Save As and SVG Options, modals centred in the frame: OK, the bottom-right button (both taller
-  // since 0.25.0).
-  saveAsOk: (b: Box) => ({ x: b.x + b.width / 2 + 154, y: b.y + b.height / 2 + 212 }),
+  // since 0.25.0; Save As again since 0.26.0, with a Version row).
+  saveAsOk: (b: Box) => ({ x: b.x + b.width / 2 + 154, y: b.y + b.height / 2 + (V026 ? 226 : 212) }),
   svgOptionsOk: (b: Box) => ({ x: b.x + b.width / 2 + 154, y: b.y + b.height / 2 + 287 }),
   // About VectorCraft, a modal centred in the frame and sized to its tab. On the About tab: the
   // Contributors tab, second in its tab row. On the Contributors tab (as high as the frame allows):
-  // the first name in the first row, a link.
+  // the first name in the first row, a link (0.26.0: below new Show and Sort controls).
   aboutContributorsTab: (b: Box) => ({ x: b.x + b.width / 2 - 132, y: b.y + b.height / 2 - 74 }),
-  firstContributor: (b: Box) => ({ x: b.x + b.width / 2 - 190, y: b.y + b.height / 2 - 143 }),
+  firstContributor: (b: Box) => ({ x: b.x + b.width / 2 - 190, y: b.y + b.height / 2 - (V026 ? 82 : 143) }),
 };
 
 function appFrame(page: Page): Frame {
@@ -541,8 +554,9 @@ test('another name: a save of the document under another name than the opened on
   });
 
   await scenario(context, 'Untitled-1.vectorcraft saves as the document; a new document saved under the same name is a new file', async (page, downloads) => {
-    // The opened file and the new document both get 'Untitled-1.vectorcraft' suggested; only the
-    // creation time stored in the opened file tells them apart (the web build stores none).
+    // The opened file and the new document both get 'Untitled-1.vectorcraft' suggested (0.26.0
+    // and later: the new document 'Untitled-1-2.vectorcraft', see V026); only the creation time
+    // stored in the opened file tells them apart (the web build stores none).
     const bytes = await desktopUntitled();
     await page.route(`${HOST}files/${UNTITLED}`, (route) => route.fulfill({ body: bytes, contentType: 'application/octet-stream' }));
     const app = await openInHost(page, `?target=vectorcraft&name=${UNTITLED}`);
@@ -557,7 +571,7 @@ test('another name: a save of the document under another name than the opened on
     await newDocument(page, app);
     await firstSave(page, app); // the new document has no file yet: Save asks again
     const other = await hostSave(page, 2);
-    expectExport(other.save, 'Untitled-1.vectorcraft');
+    expectExport(other.save, V026 ? 'Untitled-1-2.vectorcraft' : 'Untitled-1.vectorcraft');
     expect(other.bytes.includes(MARKER), 'the new document, not the opened drawing').toBe(false);
     expectNoDownloads(downloads);
   });

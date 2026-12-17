@@ -99,7 +99,9 @@ upstream repository at tag `v0.10.0`. Upstream may change any of them; the daily
   first Save suggests `Untitled-N.vectorcraft`. Save never changes the stored title (only File >
   File Info does, `crates/engine/src/cmd/fileinfo.rs:57`), so a drawing made with File > New keeps
   `Untitled-N` inside, whatever its file is called. With such a file open, the first new
-  document's Save suggests the same name as the opened drawing's.
+  document's Save suggests the same name as the opened drawing's; since 0.26.0 the web build
+  suggests a name no other open document has instead, such as `Untitled-1-2.vectorcraft`
+  (`crates/ui-egui/src/io/save.rs`, `available_host_name`).
 - A native file can store its creation time (`document.metadata.created`, Unix seconds, shown in
   File > File Info; `crates/doc/src/metadata.rs:59`). The desktop app sets it at File > New and,
   where it is missing, on the first save to a file (`save.rs:95-99`, `get_or_insert`); nothing
@@ -228,7 +230,7 @@ Examples, all checked with 0.9.0 in Chromium and WebKit, and again with 0.10.0 b
 | `probe.svg` | `probe.vectorcraft` | `document` (a new file next to the original), also every later save |
 | `probe.svg`, then Export As SVG | `probe.svg` | `export` |
 | `Untitled-1.vectorcraft` from the desktop app (stored title `Untitled-1`, a creation time) | `Untitled-1.vectorcraft` | `document` (replaces the original) |
-| the same, then File > New and its first Save | `Untitled-1.vectorcraft` (no creation time) | `export` |
+| the same, then File > New and its first Save | `Untitled-1.vectorcraft` (no creation time; 0.26.0: `Untitled-1-2.vectorcraft`) | `export` |
 
 ## Interface language
 

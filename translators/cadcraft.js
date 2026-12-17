@@ -153,6 +153,16 @@
       apps: APPS,
       keys: words(KEYS_0_6),
     },
+    // 0.22.1 (up to 0.22.0 the 0.18.0 lists): the regeneration mode, $REGENMODE after
+    // $MEASUREMENT (v0.22.1 io/src/dxf_write/header.rs:54). Otherwise the 0.18.0 lists.
+    {
+      versions: words(VERSIONS_0_6),
+      codePage: CODE_PAGE_0_6,
+      types: words(TYPES_0_6),
+      vars: words(`${VARS_0_10} $DIMTFILL $DIMTFILLCLR $CTABLESTYLE $VIEWCTR $VIEWSIZE $REGENMODE`),
+      apps: APPS,
+      keys: words(KEYS_0_6),
+    },
   ];
   const LISTS = ['types', 'vars', 'apps', 'keys'];
   const anyRelease = (list, value) => RELEASES.some((r) => r[list].has(value));

@@ -14,6 +14,14 @@ Each GitHub release takes its text from the section whose heading matches the ve
 
 ## [Unreleased]
 
+## [0.8.4] - 2026-12-17
+
+### Changed
+
+- No changes to the app. Released together with translators 0.8.4, which are tested with
+  PhotoCraft 0.24.6, VectorCraft 0.26.0, CADCraft 0.22.1 and FigCraft 0.21.0 and let a save of an
+  opened DXF replace it again in CADCraft 0.22.1.
+
 ## [0.8.3] - 2026-12-10
 
 ### Changed

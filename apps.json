@@ -16,7 +16,7 @@
       "description": { "en": "Edit photos and layers, PSD included", "de": "Fotos und Ebenen bearbeiten, auch PSD" },
       "color": "#2f7bf5",
       "minVersion": "0.7.0",
-      "tested": "0.24.5"
+      "tested": "0.24.6"
     },
     "vectorcraft": {
       "name": "VectorCraft",
@@ -24,7 +24,7 @@
       "description": { "en": "Draw vector graphics and logos, SVG included", "de": "Vektorgrafiken und Logos zeichnen, auch SVG" },
       "color": "#e8573f",
       "minVersion": "0.9.0",
-      "tested": "0.25.3"
+      "tested": "0.26.0"
     },
     "designcraft": {
       "name": "DesignCraft",
@@ -64,7 +64,7 @@
       "description": { "en": "Draft 2D drawings in DXF", "de": "2D-Zeichnungen konstruieren, im DXF-Format" },
       "color": "#3ea6e8",
       "minVersion": "0.5.0",
-      "tested": "0.21.0"
+      "tested": "0.22.1"
     },
     "filmcraft": {
       "name": "FilmCraft",
@@ -97,7 +97,7 @@
       "description": { "en": "Design interfaces and prototypes", "de": "Oberflächen und Prototypen gestalten" },
       "color": "#02da96",
       "minVersion": "0.12.1",
-      "tested": "0.20.0"
+      "tested": "0.21.0"
     },
     "texturecraft": {
       "name": "TextureCraft",

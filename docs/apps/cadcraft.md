@@ -173,7 +173,9 @@ dimension style (v0.13.0 `doc/src/tables.rs:284-354`). 0.14.0 to 0.16.0 write wh
 writes. 0.17.0: the 0.13.0 lists plus `$CTABLESTYLE`, the current table style, after
 `$TEXTSTYLE` (v0.17.0 `io/src/dxf_write/header.rs:22`). 0.18.0: the 0.17.0 lists plus `$VIEWCTR`
 and `$VIEWSIZE`, the model view the drawing is saved at, after `$PSLTSCALE` (v0.18.0
-`io/src/dxf_write/header.rs:49-52`, upstream #1602). CADCraft writes no
+`io/src/dxf_write/header.rs:49-52`, upstream #1602). 0.19.0 to 0.22.0 pass with the 0.18.0
+lists. 0.22.1: the 0.18.0 lists plus `$REGENMODE`, the regeneration mode, after `$MEASUREMENT`
+(v0.22.1 `io/src/dxf_write/header.rs:54`). CADCraft writes no
 version number into a DXF, so the vocabulary is what tells the releases apart (0.6.2 always
 writes `CADCRAFT_HANDSEED`, 0.10.0 the `$DIM` variables whenever the current dimension style
 exists, as it does in every drawing CADCraft makes, `doc/src/lib.rs:167`) and what tells their
@@ -190,7 +192,7 @@ own `CADCRAFT` APPID record, `0 EOF` as the last pair) the adapter reads:
   writes every group pair that 0.8.0 writes of the tests' fixture, plus the `$DIM` variables and
   an empty `DIMPOST` (group 3) in the dimension style; 0.13.0 every pair 0.10.0 writes, plus
   `$DIMTFILL` and `$DIMTFILLCLR`; 0.17.0 saves the tests' fixture in place again with
-  `$CTABLESTYLE`, 0.18.0 with `$VIEWCTR` and `$VIEWSIZE`. A DXF
+  `$CTABLESTYLE`, 0.18.0 with `$VIEWCTR` and `$VIEWSIZE`, 0.22.1 with `$REGENMODE`. A DXF
   that fits no release (from a newer CADCraft, changed by another tool, or holding another
   program's data that 0.6 keeps, such as a copy CADCraft saved of `foreign.dxf`) is not taken for
   one CADCraft writes again without losses. So are `newer-cadcraft.dxf` of the tests (CADCraft's
