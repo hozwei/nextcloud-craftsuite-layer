@@ -33,6 +33,8 @@ still asks for a save picker that the web build refuses, with or without the lay
   save of a new document while a file of that name is open (still stored as a new file), and its
   File menu, Save As dialog and About > Contributors tab moved; the tests follow both. The
   pointer targets of earlier releases stay.
+- Tests: FigCraft 0.21.0's right panel has a Check designs section above Export, so the @ui test
+  clicks Export page as PNG lower; the target of earlier releases stays.
 - Hosting: FigCraft 0.21.0 and later ship their WebAssembly compressed with gzip as
   `figcraft-web-<hash>_bg.wasm.bin`, which the page checks and decompresses itself. The nginx
   template gives it the year-long cache of the other hashed files (before: `no-cache`, which

@@ -137,6 +137,14 @@ async function scenario(context: BrowserContext, title: string, body: (page: Pag
 
 type Box = { x: number; y: number; width: number; height: number };
 
+// Whether the build this run serves is 0.21.0 or later: its right panel has a Check designs
+// section above Export (see AT).
+const V021 = (() => {
+  const version = (JSON.parse(readFileSync(SELECTED, 'utf8')) as Record<string, string>).figcraft ?? '';
+  const [major = 0, minor = 0] = version.split('.').map(Number);
+  return major > 0 || minor >= 21;
+})();
+
 // Pointer targets (measured on FigCraft 0.12.1), relative to the app frame at the pinned viewport.
 // This is the only layout knowledge in this file; when a release moves something, fix it here.
 const AT = {
@@ -148,8 +156,9 @@ const AT = {
   // Import from file…, Place image… and a separator. Since 0.18.0 the submenu is taller (version
   // history, branches, live session) and opens near the frame's top instead of beside File.
   fileSave: (b: Box) => ({ x: b.x + 318, y: b.y + 245 }),
-  // Right panel with nothing selected: Export page as PNG, the last button.
-  exportPage: (b: Box) => ({ x: b.x + b.width - 120, y: b.y + 461 }),
+  // Right panel with nothing selected: Export page as PNG, the last button (0.21.0: lower, below
+  // the new Check designs section).
+  exportPage: (b: Box) => ({ x: b.x + b.width - 120, y: b.y + (V021 ? 533 : 461) }),
 };
 
 function appFrame(page: Page): Frame {
