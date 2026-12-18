@@ -59,6 +59,17 @@ const NEWER = (() => {
   const [major = 0, minor = 0] = version.split('.').map(Number);
   return major > 0 || minor >= 7;
 })();
+// Whether the build this run serves is 0.7.4 or later: there, some commands the tests use have
+// no default shortcut (Layers > Instantiate across texture sets, engine layer_ops.rs, and File >
+// Save as, ui-egui keymap.rs; Ctrl+Shift+D and Ctrl+Shift+S before), and File > Close is Cmd+W
+// under a Mac user agent (Ctrl+F4 before). A user binds keys under Edit > Settings > Shortcuts,
+// which TextureCraft keeps in its settings (localStorage 'ui.json', `keymap`: item id -> keys);
+// the tests bind the earlier keys so (bindShortcuts).
+const UNBOUND_SHORTCUTS = (() => {
+  const version = (JSON.parse(readFileSync(SELECTED, 'utf8')) as Record<string, string>).texturecraft ?? '';
+  const [major = 0, minor = 0, patch = 0] = version.split('.').map(Number);
+  return major > 0 || minor > 7 || (minor === 7 && patch >= 4);
+})();
 // A mesh from the user's disk: one textured square, which TextureCraft opens as a new project
 // named after the file.
 const MESH = {
@@ -205,13 +216,52 @@ async function untilChanged(page: Page, app: Frame, before: Buffer, what: string
   await settle(view, app);
 }
 
-// Layers > Instantiate across texture sets (Ctrl+Shift+D): the edit the tests save. The selected
-// layer, MARKER in the first texture set, gets one more linked instance in the second each time.
+// Layers > Instantiate across texture sets (Ctrl+Shift+D, since 0.7.4 bound by bindShortcuts):
+// the edit the tests save. The selected layer, MARKER in the first texture set, gets one more
+// linked instance in the second each time.
 async function instantiateMarker(page: Page, app: Frame) {
   await test.step('ui: instantiate the layer across texture sets (Ctrl+Shift+D)', async () => {
     await shortcut(page, app, 'Shift+D');
     await settle(page.locator('#app'), app);
   });
+}
+
+// Since 0.7.4 (UNBOUND_SHORTCUTS): the user's bindings of the keys the tests press, as they were
+// up to 0.7.3. Call before openInHost on each page of a test that presses Ctrl+Shift+D, Ctrl+Shift+S
+// or Ctrl+F4. TextureCraft reads its settings once, at start, and drops a ui.json it cannot read
+// whole; so an init script adds the bindings to the settings it stored before, never writes
+// settings of its own. Settings exist once TextureCraft ran in the context: the first page of a
+// context opens the probe once and waits until it stored them.
+const SHORTCUTS: Record<string, string> = {
+  'layer.instantiateAll': 'Ctrl+Shift+D',
+  'file.saveAs': 'Ctrl+Shift+S',
+  'file.close': 'Ctrl+F4',
+};
+const boundContexts = new WeakSet<BrowserContext>();
+async function bindShortcuts(page: Page) {
+  if (!UNBOUND_SHORTCUTS) return;
+  await page.addInitScript(({ appOrigin, shortcuts }) => {
+    if (window.location.origin !== appOrigin) return;
+    const stored = localStorage.getItem('ui.json');
+    if (stored === null) return;
+    try {
+      const ui = JSON.parse(stored) as { keymap?: Record<string, string> };
+      if (Object.entries(shortcuts).every(([id, keys]) => ui.keymap?.[id] === keys)) return;
+      ui.keymap = { ...ui.keymap, ...shortcuts };
+      localStorage.setItem('ui.json', JSON.stringify(ui, null, 2));
+    } catch {
+      // unreadable: TextureCraft keeps it aside and starts with its defaults
+    }
+  }, { appOrigin: APP_ORIGIN, shortcuts: SHORTCUTS });
+  if (boundContexts.has(page.context())) return;
+
+  await test.step('ui: TextureCraft runs once, so that its settings take the key bindings', async () => {
+    const app = await openInHost(page, 'craftsuite-probe.tcraft');
+    await expect.poll(() => app.evaluate(() => localStorage.getItem('ui.json') !== null),
+      { message: 'TextureCraft stored its settings', timeout: 90_000 }).toBe(true);
+  });
+
+  boundContexts.add(page.context());
 }
 
 // File > Close (Ctrl+F4): the project is closed and a new one, 'Untitled', takes its place (since
@@ -387,6 +437,7 @@ test('contract: an allowed host opens the file and stores every save, nothing is
 
   const downloads = trackDownloads(page);
   await recordAppVersions(page);
+  await bindShortcuts(page);
   const app = await openInHost(page, 'craftsuite-probe.tcraft', `&app-ack=${SHORT_ACK}&app-result=${SHORT_RESULT}`);
 
   await test.step('handshake: hello, ready with the served app version, delivered', async () => {
@@ -443,6 +494,7 @@ test('saved-as: saves go under the project\'s name; one TextureCraft cannot tell
   test.slow();
   await scenario(context, 'a file whose project has another name saves under that name, file-safe, the document, and so does the next save', async (page, downloads) => {
     // The host keeps renamed.tcraft and stores the saves next to it.
+    await bindShortcuts(page);
     const app = await openInHost(page, 'renamed.tcraft', '', probeNamed('Probe crate'));
     await shortcut(page, app, 's');
     const first = await hostSave(page, 1);

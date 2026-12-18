@@ -54,7 +54,8 @@ release with a web build; `minVersion` is 0.5.0.
 
 **Saving**
 
-- In the browser, Save, Save as and Save a copy (Ctrl+S, Ctrl+Shift+S, the File menu) all go to
+- In the browser, Save, Save as and Save a copy (Ctrl+S, Ctrl+Shift+S up to 0.7.3, the File menu;
+  since 0.7.4 Save as has no default key, a user can bind one under Edit > Settings > Shortcuts) all go to
   `web_files.rs` `save_project`: the whole project downloads as `<name>.tcraft`, where `<name>` is
   the project's name made file-safe (`formats/src/export/mod.rs` `sanitize_file_stem`: every
   character but ASCII letters, digits, `_`, `.` and `-` becomes `_`, at most 200; nothing but dots
@@ -176,7 +177,13 @@ and `pdfcraft.spec.ts`; this spec checks what depends on TextureCraft. Its heade
 | `ui` (`@ui`) | The menu bar with the pointer: File > Save saves the document; File > Export Mesh… (since 0.7.0 through its `Mesh Export Options` window) > Wavefront OBJ arrives as a new file. |
 
 The edit is Layers > Instantiate across texture sets (Ctrl+Shift+D): the selected layer, the
-fixture's marker layer, gets one more linked instance each time. Under a Mac user agent (WebKit's)
+fixture's marker layer, gets one more linked instance each time. Since 0.7.4 neither it nor File >
+Save as has a default key, and File > Close is Cmd+W under a Mac user agent: the `contract` and
+`saved-as` tests bind Ctrl+Shift+D, Ctrl+Shift+S and Ctrl+F4 as a user would (Edit > Settings >
+Shortcuts, kept in localStorage `ui.json`, `keymap`). TextureCraft reads its settings only at
+start and drops a `ui.json` it cannot read whole, so the first page of a test's browser context
+starts the app once, waits until it stored its settings, and an init script adds the bindings
+before the next start. Under a Mac user agent (WebKit's)
 egui takes Cmd for Ctrl, so the spec presses the key the user agent calls for. TextureCraft opens
 a dropped file a few frames later; the spec waits until the Layers panel changes. The `saved-as`
 and `language` tests start the app several times and are marked slow. Only the `ui` test clicks

@@ -13,6 +13,20 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.5] - 2026-12-18
+
+TextureCraft 0.7.4 is tested (`apps.json`). PdfCraft (0.23.2) and WordCraft (0.21.0) stay at
+0.22.0 and 0.19.1: their export still asks for a save picker that the web build refuses, with or
+without the layer.
+
+### Changed
+
+- Tests: TextureCraft 0.7.4 has no default key for Layers > Instantiate across texture sets
+  (Ctrl+Shift+D) and File > Save as (Ctrl+Shift+S), and closes with Cmd+W under a Mac user agent.
+  The `contract` and `saved-as` tests bind the earlier keys in TextureCraft's settings, as a user
+  can under Edit > Settings > Shortcuts; earlier releases are tested as before. The translator is
+  unchanged: Save as from the File menu and Ctrl+S still reach Nextcloud.
+
 ## [0.8.4] - 2026-12-17
 
 PhotoCraft 0.24.6, VectorCraft 0.26.0, CADCraft 0.22.1 and FigCraft 0.21.0 are tested

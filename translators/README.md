@@ -154,5 +154,5 @@ Rules for adapters:
 
 ## Version
 
-`core.js` reports its version (`layerVersion`, currently `0.8.4`) in `hello` and `ready`, and
+`core.js` reports its version (`layerVersion`, currently `0.8.5`) in `hello` and `ready`, and
 speaks protocol version 1.

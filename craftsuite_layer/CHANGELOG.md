@@ -14,6 +14,13 @@ Each GitHub release takes its text from the section whose heading matches the ve
 
 ## [Unreleased]
 
+## [0.8.5] - 2026-12-18
+
+### Changed
+
+- No changes to the app. Released together with translators 0.8.5, which are tested with
+  TextureCraft 0.7.4.
+
 ## [0.8.4] - 2026-12-17
 
 ### Changed

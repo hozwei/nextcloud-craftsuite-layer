@@ -57,7 +57,7 @@ opens them in the app ([docs/nextcloud-app.md](docs/nextcloud-app.md#new-files))
 | EffectCraft | 0.26.0 | `ecproj` | `ecproj` |
 | SoundCraft | 0.21.0 | `scraftz` | `scraftz` |
 | FigCraft | 0.21.0 | `figcraft` | `figcraft` |
-| TextureCraft | 0.7.3 | `tcraft` | `tcraft` |
+| TextureCraft | 0.7.4 | `tcraft` | `tcraft` |
 | MaterialCraft | 0.5.0 | `mcraft` | `mcraft` |
 
 FilmCraft and EffectCraft open their project files; a project refers to its media, which are not
@@ -104,7 +104,7 @@ The app is not in the Nextcloud App Store. Each
 | `SHA256SUMS` | The checksums of both |
 
 ```sh
-v=0.8.4
+v=0.8.5
 base=https://github.com/hozwei/nextcloud-craftsuite-layer/releases/download/v$v
 curl -fL --remote-name-all "$base/craftsuite_layer-$v.tar.gz" \
   "$base/craftsuite-layer-hosting-$v.tar.gz" "$base/SHA256SUMS"
