@@ -32,7 +32,7 @@
       "description": { "en": "Lay out pages and print matter", "de": "Layouts und Drucksachen setzen" },
       "color": "#7bb51c",
       "minVersion": "0.6.0",
-      "tested": "0.22.0"
+      "tested": "0.23.0"
     },
     "wordcraft": {
       "name": "WordCraft",

@@ -14,6 +14,13 @@ Each GitHub release takes its text from the section whose heading matches the ve
 
 ## [Unreleased]
 
+## [0.8.6] - 2026-12-20
+
+### Changed
+
+- No changes to the app. Released together with translators 0.8.6, which are tested with
+  DesignCraft 0.23.0.
+
 ## [0.8.5] - 2026-12-18
 
 ### Changed

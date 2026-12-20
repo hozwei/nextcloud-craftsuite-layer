@@ -262,8 +262,8 @@ document's styles. So the tests use DesignCraft's keyboard shortcuts from `menus
 (`UI_COMMANDS`) and `engine/src/cmd/layout.rs` (Insert Pages…, Ctrl+Shift+P), and confirm
 dialogs with Enter (`ui-egui/src/dialogs.rs:1708-1716`). Only the `ui` test also clicks with the
 pointer; its click positions are in the `AT` table of the spec, measured on 0.5.0 (and still
-right in 0.6.0) at a 1400x900 viewport with the locale `en-US`. When a new release fails the
-canary:
+right in 0.6.0; measured again for the new layout of 0.23.0, chosen by the served version) at a
+1400x900 viewport with the locale `en-US`. When a new release fails the canary:
 
 - **Contract tests fail.** The release changed something the translator relies on: the drop
   routing (`ui-egui/src/lib.rs:654-708`, `:1012-1015`), the title rule, the download helper

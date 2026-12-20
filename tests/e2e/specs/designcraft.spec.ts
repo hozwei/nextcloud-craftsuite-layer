@@ -149,19 +149,28 @@ async function scenario(context: BrowserContext, title: string, body: (page: Pag
 
 type Box = { x: number; y: number; width: number; height: number };
 
-// Pointer targets (measured on DesignCraft 0.5.0, checked again on 0.6.0 and 0.9.0), relative to
-// the app frame at the pinned viewport. This is the only layout knowledge in this file; when a
-// release moves something, fix it here.
+// Whether the build this run serves is 0.23.0 or later: its chrome is laid out anew, with an app
+// icon before the home button (the menu bar moves 23 px right) and a taller File menu (Save
+// 41 px, Export IDML… 75 px lower), see AT.
+const V023 = (() => {
+  const version = (JSON.parse(readFileSync(SELECTED, 'utf8')) as Record<string, string>).designcraft ?? '';
+  const [major = 0, minor = 0] = version.split('.').map(Number);
+  return major > 0 || minor >= 23;
+})();
+
+// Pointer targets (measured on DesignCraft 0.5.0, checked again on 0.6.0 and 0.9.0, measured
+// again on 0.23.0), relative to the app frame at the pinned viewport. This is the only layout
+// knowledge in this file; when a release moves something, fix it here.
 const AT = {
-  // Menu bar, after the home button: File.
-  fileMenu: (b: Box) => ({ x: b.x + 59, y: b.y + 17 }),
-  // File menu: Save, the sixth row (after New Document…, Open…, Open Recent, which 0.9.0 added, a
-  // separator and Close).
-  fileSave: (b: Box) => ({ x: b.x + 84, y: b.y + 154 }),
-  // File menu: Export IDML…, the row below Export Page as PNG… (one row lower since 0.18.0, which
-  // added Export Layouts and Versions… after Export PDF…, and one more since 0.21.0, which added
-  // Place Contact Sheet… after Place…).
-  fileExportIdml: (b: Box) => ({ x: b.x + 84, y: b.y + 474 }),
+  // Menu bar, after the home button (since 0.23.0 after the app icon and the home button): File.
+  fileMenu: (b: Box) => ({ x: b.x + (V023 ? 82 : 59), y: b.y + 17 }),
+  // File menu: Save, the row after New Document…, Open…, Open Recent (which 0.9.0 added; 0.23.0
+  // shows Open Package Folder… next), a separator and Close.
+  fileSave: (b: Box) => ({ x: b.x + 84, y: b.y + (V023 ? 195 : 154) }),
+  // File menu: Export IDML…, below Export Page as PNG… (0.23.0: and Export Images…; one row lower
+  // since 0.18.0, which added Export Layouts and Versions… after Export PDF…, and one more since
+  // 0.21.0, which added Place Contact Sheet… after Place…).
+  fileExportIdml: (b: Box) => ({ x: b.x + 84, y: b.y + (V023 ? 549 : 474) }),
 };
 
 function appFrame(page: Page): Frame {
