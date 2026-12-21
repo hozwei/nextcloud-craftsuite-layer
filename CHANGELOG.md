@@ -13,6 +13,19 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.7] - 2026-12-21
+
+VectorCraft 0.27.0 and EffectCraft 0.27.0 are tested (`apps.json`). PdfCraft (0.23.2) and
+WordCraft (0.21.0) stay at 0.22.0 and 0.19.1: their export still asks for a save picker that the
+web build refuses, with or without the layer.
+
+### Changed
+
+- Tests: VectorCraft 0.27.0 adds Save for Office Documents… to its File menu, a row above Revert,
+  so Export and its submenu sit 24 px lower. The `@ui` test clicks the new positions from 0.27.0
+  on and the earlier ones before. The translator is unchanged: Ctrl+S, File > Save and File >
+  Export > Export As SVG… still reach Nextcloud.
+
 ## [0.8.6] - 2026-12-20
 
 DesignCraft 0.23.0 is tested (`apps.json`). PdfCraft (0.23.2) and WordCraft (0.21.0) stay at
@@ -927,7 +940,8 @@ DeckCraft 0.6.1, FilmCraft 0.7.2, LightCraft 0.7.1 and EffectCraft 0.9.2 are the
 - Documentation: an index (`docs/README.md`), architecture, protocol, security, hosting,
   development, the Nextcloud app, and one page per Craft app.
 
-[Unreleased]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.6...main
+[Unreleased]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.7...main
+[0.8.7]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.6...v0.8.7
 [0.8.6]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.5...v0.8.6
 [0.8.5]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.4...v0.8.5
 [0.8.4]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.3...v0.8.4

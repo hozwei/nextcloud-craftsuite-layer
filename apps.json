@@ -24,7 +24,7 @@
       "description": { "en": "Draw vector graphics and logos, SVG included", "de": "Vektorgrafiken und Logos zeichnen, auch SVG" },
       "color": "#e8573f",
       "minVersion": "0.9.0",
-      "tested": "0.26.0"
+      "tested": "0.27.0"
     },
     "designcraft": {
       "name": "DesignCraft",
@@ -81,7 +81,7 @@
       "color": "#e0368f",
       "startupTimeout": 180000,
       "minVersion": "0.8.0",
-      "tested": "0.26.0"
+      "tested": "0.27.0"
     },
     "soundcraft": {
       "name": "SoundCraft",

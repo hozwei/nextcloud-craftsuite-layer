@@ -14,6 +14,13 @@ Each GitHub release takes its text from the section whose heading matches the ve
 
 ## [Unreleased]
 
+## [0.8.7] - 2026-12-21
+
+### Changed
+
+- No changes to the app. Released together with translators 0.8.7, which are tested with
+  VectorCraft 0.27.0 and EffectCraft 0.27.0.
+
 ## [0.8.6] - 2026-12-20
 
 ### Changed

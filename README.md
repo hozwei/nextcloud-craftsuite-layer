@@ -47,14 +47,14 @@ opens them in the app ([docs/nextcloud-app.md](docs/nextcloud-app.md#new-files))
 |---|---|---|---|
 | PdfCraft | 0.22.0 | `pdf` | none |
 | PhotoCraft | 0.24.6 | `psd` `psb` `pcraft` `tga` `png` `jpg` `jpeg` `webp` `gif` `bmp` `tif` `tiff` `ico` `heic` `heif` | `psd` `psb` `pcraft` `tga` |
-| VectorCraft | 0.26.0 | `vectorcraft` `drawcraft` `ai` `eps` `svgz` `dxf` `svg` `emf` `wmf` `pdf` | `vectorcraft` `drawcraft` `eps` `svgz` `dxf` |
+| VectorCraft | 0.27.0 | `vectorcraft` `drawcraft` `ai` `eps` `svgz` `dxf` `svg` `emf` `wmf` `pdf` | `vectorcraft` `drawcraft` `eps` `svgz` `dxf` |
 | DesignCraft | 0.23.0 | `designcraft` `idml` | `designcraft` `idml` |
 | WordCraft | 0.19.1 | `docx` `docm` `dotx` `dotm` `doc` `dot` `odt` `rtf` | none |
 | GridCraft | 0.20.0 | `xlsx` `xlsm` `ods` `csv` | none |
 | DeckCraft | 0.20.0 | `deckcraft` `pptx` `potx` `ppsx` | `deckcraft` |
 | CADCraft | 0.22.1 | `dxf` | `dxf` (instead of VectorCraft when both are set up) |
 | FilmCraft | 0.21.1 | `fcproj` | `fcproj` |
-| EffectCraft | 0.26.0 | `ecproj` | `ecproj` |
+| EffectCraft | 0.27.0 | `ecproj` | `ecproj` |
 | SoundCraft | 0.21.0 | `scraftz` | `scraftz` |
 | FigCraft | 0.21.0 | `figcraft` | `figcraft` |
 | TextureCraft | 0.7.4 | `tcraft` | `tcraft` |
@@ -104,7 +104,7 @@ The app is not in the Nextcloud App Store. Each
 | `SHA256SUMS` | The checksums of both |
 
 ```sh
-v=0.8.6
+v=0.8.7
 base=https://github.com/hozwei/nextcloud-craftsuite-layer/releases/download/v$v
 curl -fL --remote-name-all "$base/craftsuite_layer-$v.tar.gz" \
   "$base/craftsuite-layer-hosting-$v.tar.gz" "$base/SHA256SUMS"

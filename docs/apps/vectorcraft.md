@@ -433,7 +433,9 @@ clicks with the pointer; its click positions are in the `AT` table of the spec, 
 menu and its Export submenu are given from the File title (`FILE`), under which egui opens the
 menu, and the dialog buttons from the frame's centre, where the modals are anchored: 0.9.0, which
 dropped the app menu "VectorCraft" before File and made the menu bar lower, needed only `FILE`
-re-measured. After the menu clicks the test checks that Save As or SVG Options opened, and after
+re-measured. Later releases moved entries, and the spec picks them by the served version
+(`V026`, `V027`; 0.27.0 added Save for Office Documents… to the File menu, which put Export and
+its submenu a row lower). After the menu clicks the test checks that Save As or SVG Options opened, and after
 OK that it closed (the focus is in their text field meanwhile), so a click that missed names the
 `AT` entries to re-measure. When a new release fails the canary:
 

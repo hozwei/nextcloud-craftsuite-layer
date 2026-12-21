@@ -86,6 +86,13 @@ const V026 = (() => {
   const [major = 0, minor = 0] = version.split('.').map(Number);
   return major > 0 || minor >= 26;
 })();
+// Whether it is 0.27.0 or later: its File menu has a new row, Save for Office Documents..., above
+// Revert, so Export and its submenu sit one row lower (see AT).
+const V027 = (() => {
+  const version = (JSON.parse(readFileSync(SELECTED, 'utf8')) as Record<string, string>).vectorcraft ?? '';
+  const [major = 0, minor = 0] = version.split('.').map(Number);
+  return major > 0 || minor >= 27;
+})();
 
 // What the test host records in window.__host (tests/e2e/host/host.js).
 interface HostSave {
@@ -192,11 +199,12 @@ const AT = {
   // 0.23.0 added Show in Folder after Open Recent Files, a row higher up. 0.25.0 dropped the app
   // icon before Home (the menus moved 21 px left) and gave the menu a scroll arrow at its top.
   // 0.26.0: the menu is shorter, Save and Export sit higher, and the Export submenu opens
-  // downward from its row.
+  // downward from its row. 0.27.0: Save for Office Documents... above Revert moves Export 24 px
+  // lower.
   fileSave: (b: Box) => ({ x: b.x + FILE.x + 11, y: b.y + FILE.y + (V026 ? 257 : 294) }),
-  fileExport: (b: Box) => ({ x: b.x + FILE.x + 16, y: b.y + FILE.y + (V026 ? 475 : 544) }),
+  fileExport: (b: Box) => ({ x: b.x + FILE.x + 16, y: b.y + FILE.y + (V027 ? 499 : V026 ? 475 : 544) }),
   // File > Export submenu: Export As SVG..., third after Export for Screens and Export As.
-  exportAsSvg: (b: Box) => ({ x: b.x + FILE.x + 280, y: b.y + FILE.y + (V026 ? 523 : 486) }),
+  exportAsSvg: (b: Box) => ({ x: b.x + FILE.x + 280, y: b.y + FILE.y + (V027 ? 547 : V026 ? 523 : 486) }),
   // Save As and SVG Options, modals centred in the frame: OK, the bottom-right button (both taller
   // since 0.25.0; Save As again since 0.26.0, with a Version row).
   saveAsOk: (b: Box) => ({ x: b.x + b.width / 2 + 154, y: b.y + b.height / 2 + (V026 ? 226 : 212) }),
