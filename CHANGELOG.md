@@ -13,6 +13,25 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.8] - 2026-12-24
+
+WordCraft 0.22.0 is tested (`apps.json`; 0.19.1 before). Its File > Export works in the browser
+again: 0.20.0 and 0.21.0 asked for a save picker that the web build refuses, 0.22.0 downloads
+the export directly. PdfCraft stays at 0.22.0 (0.23.2 still has that export bug).
+
+### Changed
+
+- Translator (WordCraft adapter): from WordCraft 0.20.0 on, Save (Ctrl+S) of an opened `.odt` or
+  `.rtf` arrives under the opened name and in that format. WordCraft rewrites it from its own
+  model, so the adapter marks it as a `copy`: the first save becomes a new file next to the
+  original, later saves replace that file, and the original is never replaced (an `export` after a
+  recipient list or a file of the user's own with that name). Older WordCraft versions are not
+  affected; Save As still writes `<stem>.docx`, the document.
+- Tests: the WordCraft spec checks those saves from 0.20.0 on, the export name `probe (1).odt`
+  of 0.22.0, and the moved recipient list and Merge to New Document dialogs; a recipient list is
+  chosen in Use an Existing List…'s picker, because a cancelled picker no longer waits for a
+  dropped list.
+
 ## [0.8.7] - 2026-12-21
 
 VectorCraft 0.27.0 and EffectCraft 0.27.0 are tested (`apps.json`). PdfCraft (0.23.2) and

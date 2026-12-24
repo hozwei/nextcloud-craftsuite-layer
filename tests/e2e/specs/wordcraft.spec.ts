@@ -152,6 +152,19 @@ async function scenario(context: BrowserContext, title: string, body: (page: Pag
 // element has the focus, and the picture.
 // ---------------------------------------------------------------------------------------------
 
+// Whether the build this run serves is 0.20.0 or later: the interface on the craft UI framework
+// (another layout), and Save of an opened .odt or .rtf under its own name and format.
+const NEWER = (() => {
+  const version = (JSON.parse(readFileSync(SELECTED, 'utf8')) as Record<string, string>).wordcraft ?? '';
+  const [major = 0, minor = 0] = version.split('.').map(Number);
+  return major > 0 || minor >= 20;
+})();
+// The opened interchange files of the saved-as test: saved as '<stem>.docx' up to 0.19, under
+// their own name and format from 0.20.0 on.
+const INTERCHANGE = ['probe.odt', 'probe.rtf'];
+const INTERCHANGE_AS_DOCX = NEWER ? [] : INTERCHANGE;
+const INTERCHANGE_OWN_FORMAT = NEWER ? INTERCHANGE : [];
+
 type Box = { x: number; y: number; width: number; height: number };
 
 // Pointer targets (measured on WordCraft 0.5.0, checked again on 0.6.1, 0.7.0 and 0.8.0), relative
@@ -165,9 +178,10 @@ const AT = {
   // second and fifth button of the Export page: PDF document, Word document, OpenDocument Text
   // (0.6.1 added Word XML Document as the third, 0.7.0 Word 2003 XML Document as the fourth).
   backstageExport: (b: Box) => ({ x: b.x + 44, y: b.y + 417 }),
-  exportPdf: (b: Box) => ({ x: b.x + 400, y: b.y + 128 }),
-  exportWord: (b: Box) => ({ x: b.x + 400, y: b.y + 170 }),
-  exportOdt: (b: Box) => ({ x: b.x + 400, y: b.y + 296 }),
+  // 0.20.0 lists them as compact rows of 30 px.
+  exportPdf: (b: Box) => ({ x: b.x + 400, y: b.y + (NEWER ? 111 : 128) }),
+  exportWord: (b: Box) => ({ x: b.x + 400, y: b.y + (NEWER ? 141 : 170) }),
+  exportOdt: (b: Box) => ({ x: b.x + 400, y: b.y + (NEWER ? 231 : 296) }),
   // Mailings: Select Recipients and, in its menu, Type a New List… and Use an Existing List…; in
   // the list Type a New List… shows, the first field (First Name) of the first recipient (0.8.0
   // added Use an Existing List… above the fields, and the dialog moved: it was at y 350; 0.9.0
@@ -179,10 +193,12 @@ const AT = {
   selectRecipients: (b: Box) => ({ x: b.x + 252, y: b.y + 103 }),
   typeNewList: (b: Box) => ({ x: b.x + 285, y: b.y + 161 }),
   useExistingList: (b: Box) => ({ x: b.x + 285, y: b.y + 183 }),
-  firstRecipient: (b: Box) => ({ x: b.x + 440, y: b.y + 366 }),
-  finishMerge: (b: Box) => ({ x: b.x + 1000, y: b.y + 108 }),
+  // 0.20.0 and later (measured on 0.22.0): the field names and the first recipient sit lower left.
+  firstRecipient: (b: Box) => (NEWER ? { x: b.x + 405, y: b.y + 388 } : { x: b.x + 440, y: b.y + 366 }),
+  finishMerge: (b: Box) => ({ x: b.x + (NEWER ? 1061 : 1000), y: b.y + 108 }),
   editIndividualDocuments: (b: Box) => ({ x: b.x + 1080, y: b.y + 157 }),
-  mergeRecordsOk: (b: Box) => ({ x: b.x + 789, y: b.y + 381 }),
+  // 0.20.0 and later (measured on 0.22.0): the question is the box Merge to New Document.
+  mergeRecordsOk: (b: Box) => (NEWER ? { x: b.x + 848, y: b.y + 453 } : { x: b.x + 789, y: b.y + 381 }),
   dontSave: (b: Box) => ({ x: b.x + 766, y: b.y + 363 }),
 };
 
@@ -317,6 +333,24 @@ async function cancelExistingList(page: Page, app: Frame) {
   });
 }
 
+// For the @ui test from 0.20.0 on: Mailings > Select Recipients > Use an Existing List…, and the
+// user picks a recipient list with two entries in the browser's file picker. A cancelled picker
+// no longer leaves WordCraft waiting for a list (0.20.0, poll_file_dialog clears
+// recipient_list_pending), so a file dropped after it would open as a document. The adapter
+// counts a recipient list from the picked file as it does from a dropped one.
+async function chooseExistingList(page: Page, app: Frame, name: string) {
+  await clickApp(page, app, 'the Mailings tab', AT.mailingsTab);
+  await clickApp(page, app, 'Select Recipients', AT.selectRecipients);
+  const chooser = page.waitForEvent('filechooser', { timeout: 15_000 });
+  await clickApp(page, app, 'Use an Existing List… in the menu', AT.useExistingList);
+  const shown = await chooser;
+
+  await test.step(`ui: pick a recipient list (${name}) in the file picker`, async () => {
+    await shown.setFiles({ name, mimeType: 'text/plain', buffer: Buffer.from('Name\tCity\nAda\tLondon\nBob\tParis\n') });
+    await settleApp(page, app); // 'Recipients: 2' in the status bar
+  });
+}
+
 // For the @ui test: Mailings > Select Recipients > Type a New List…, one recipient's first name
 // typed into the list, then OK (Enter). No file comes in.
 async function typeNewList(page: Page, app: Frame, firstName: string) {
@@ -431,6 +465,19 @@ function wordDocument(bytes: Buffer) {
   };
 }
 
+// An opened .odt or .rtf as WordCraft 0.20.0 saves it under its own name and format: the text of
+// the ODT's content.xml or of the RTF, tags and control words left in.
+function ownFormatText(bytes: Buffer, ext: string) {
+  if (ext === '.rtf') {
+    expect(bytes.subarray(0, 5).toString('latin1'), 'an RTF file').toBe('{\\rtf');
+    return bytes.toString('latin1');
+  }
+  expect(bytes.subarray(0, 4).toString('latin1'), 'a zip package').toBe('PK\x03\x04');
+  const files = unzipSync(bytes);
+  expect(files.mimetype ? strFromU8(files.mimetype) : '', 'an OpenDocument Text').toBe('application/vnd.oasis.opendocument.text');
+  return files['content.xml'] ? strFromU8(files['content.xml']) : '';
+}
+
 // The opened document saved by WordCraft, with the texts typed into it.
 function expectSaved(bytes: Buffer, ...typed: string[]) {
   const doc = wordDocument(bytes);
@@ -523,8 +570,9 @@ test('contract: an allowed host opens the file and stores every save, nothing is
     await openFromDisk(page, app, { name: 'probe.rtf', buffer: readFileSync(new URL('../fixtures/wordcraft/probe.rtf', import.meta.url)) });
     await press(page, app, 'Control+s');
     const { save, bytes } = await hostSave(page, 3);
-    expectExport(save, 'probe.docx');
-    expect(wordDocument(bytes).text, 'the file from the disk').toContain('RTF fixture');
+    // 0.20.0 saves it under its own name and format.
+    expectExport(save, NEWER ? 'probe.rtf' : 'probe.docx');
+    expect(NEWER ? ownFormatText(bytes, '.rtf') : wordDocument(bytes).text, 'the file from the disk').toContain('RTF fixture');
   });
 
   await test.step('the save of a new document (Ctrl+N) arrives as a new file', async () => {
@@ -554,9 +602,12 @@ test('contract: an allowed host opens the file and stores every save, nothing is
 test('saved-as: interchange formats, copies, new documents and files from elsewhere', async ({ context, browserName }) => {
   test.slow(); // ten scenarios, each loading the 36 MB app
 
-  // WordCraft saves every opened file that is not a Word package as '<stem>.docx' and keeps that
-  // name for later saves (ui-egui/src/lib.rs default_save_name).
-  for (const opened of ['probe.odt', 'probe.rtf']) {
+  // Up to 0.19, WordCraft saves every opened file that is not a Word package as '<stem>.docx' and
+  // keeps that name for later saves (ui-egui/src/lib.rs default_save_name). From 0.20.0 on, Save
+  // writes an opened .odt or .rtf under its own name and format (ui-egui/src/app/files.rs
+  // web_save_name), rewritten from WordCraft's model: a copy, never the original; Save As (F12)
+  // still names it '<stem>.docx', the document next to it.
+  for (const opened of INTERCHANGE_AS_DOCX) {
     await scenario(context, `an opened ${path.extname(opened)} saves as probe.docx, the document, and so does the next save`, async (page, downloads) => {
       const app = await openInHost(page, opened);
       await press(page, app, 'Control+s');
@@ -569,6 +620,29 @@ test('saved-as: interchange formats, copies, new documents and files from elsewh
       const second = await hostSave(page, 2);
       expectDocument(second.save, 'probe.docx');
       expectSaved(second.bytes, 'EDIT2');
+      expectNoDownloads(downloads);
+    });
+  }
+
+  for (const opened of INTERCHANGE_OWN_FORMAT) {
+    const ext = path.extname(opened);
+    await scenario(context, `an opened ${ext} saves under its own name as a copy, the next save replaces that copy, Save As is probe.docx, the document`, async (page, downloads) => {
+      const app = await openInHost(page, opened);
+      await press(page, app, 'Control+s');
+      const first = await hostSave(page, 1);
+      expectCopy(first.save, opened);
+      expect(ownFormatText(first.bytes, ext), 'the opened text').toContain(MARKER);
+
+      await typeText(page, app, 'EDIT2 ');
+      await press(page, app, 'Control+s');
+      const second = await hostSave(page, 2);
+      expectCopy(second.save, opened, first.save);
+      expect(ownFormatText(second.bytes, ext), 'the edit').toContain('EDIT2');
+
+      await press(page, app, 'F12');
+      const third = await hostSave(page, 3);
+      expectDocument(third.save, 'probe.docx');
+      expectSaved(third.bytes, 'EDIT2');
       expectNoDownloads(downloads);
     });
   }
@@ -685,10 +759,12 @@ test('ui: File > Export and Mailings > Finish & Merge with the pointer', { tag: 
     expectExport(pdf.save, 'probe.pdf');
     expect(pdf.bytes.subarray(0, 5).toString('latin1'), 'a PDF').toBe('%PDF-');
 
-    // WordCraft's rewrite of the ODT, under the opened name: it must not replace the opened file.
+    // WordCraft's rewrite of the ODT: it must not replace the opened file. Up to 0.19 under the
+    // opened name; from 0.22.0 on the browser export picks a distinct name, 'probe (1).odt'
+    // (ui-egui/src/file_dialogs.rs export_dialog), so it cannot overwrite the opened document.
     await clickApp(page, app, 'OpenDocument Text on the Export page', AT.exportOdt);
     const odt = await hostSave(page, 2);
-    expectExport(odt.save, 'probe.odt');
+    expectExport(odt.save, NEWER ? 'probe (1).odt' : 'probe.odt');
     expect(odt.bytes.subarray(0, 2).toString('latin1'), 'a zip package').toBe('PK');
 
     // Export > Word document writes what Save writes.
@@ -707,8 +783,11 @@ test('ui: File > Export and Mailings > Finish & Merge with the pointer', { tag: 
     // loads as a list (ui-egui/src/lib.rs drain_inbox, recipient_list_pending).
     const name = `${MARKER} WordCraft fixture.docx`;
     const app = await openInHost(page, name, '', PROBE);
-    await cancelExistingList(page, app);
-    await dropRecipientList(page, app, 'people.txt');
+    if (NEWER) await chooseExistingList(page, app, 'people.txt');
+    else {
+      await cancelExistingList(page, app);
+      await dropRecipientList(page, app, 'people.txt');
+    }
     await finishAndMerge(page, app);
     await clickApp(page, app, 'Don\'t Save in the question', AT.dontSave);
     await press(page, app, 'Control+s');

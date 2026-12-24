@@ -14,6 +14,14 @@ Each GitHub release takes its text from the section whose heading matches the ve
 
 ## [Unreleased]
 
+## [0.8.8] - 2026-12-24
+
+### Changed
+
+- No changes to the app. Released together with translators 0.8.8, which are tested with
+  WordCraft 0.22.0 and keep an opened `.odt` or `.rtf` that WordCraft saves in its own format
+  from replacing the original.
+
 ## [0.8.7] - 2026-12-21
 
 ### Changed

@@ -73,6 +73,27 @@
     }
   }
 
+  // The app version core.js was given (data-app-version), or null when the host did not say.
+  const appVersion = (() => {
+    const script = document.querySelector('script[data-app-version]');
+    return script && script.dataset.appVersion ? script.dataset.appVersion : null;
+  })();
+  // major.minor.patch, anything after '-' or '+' ignored; an unknown version counts as the newest.
+  const atLeast = (version, wanted) => {
+    if (!version) return true;
+    const parts = (v) => String(v).split(/[-+]/)[0].split('.').map((x) => (/^\d+$/.test(x) ? Number(x) : 0));
+    const a = parts(version);
+    const b = parts(wanted);
+    for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+    return true;
+  };
+  // From 0.20.0 on, Save (Ctrl+S) in the browser writes an opened file under its own name and in
+  // its own format, as the desktop app does (ui-egui/src/app/files.rs, web_save_name), except an
+  // import-only Word 97-2003 file; Save As (F12) still names it '<stem>.docx' (default_save_name).
+  const OWN_FORMAT_SAVES = atLeast(appVersion, '0.20.0');
+  // The formats such a save keeps besides the Word packages: OpenDocument Text and RTF.
+  const OWN_FORMAT = /\.(odt|rtf)$/i;
+
   // The extensions WordCraft saves back in their own format (docx/src/lib.rs:87-95, Flavor).
   const WORD_PACKAGE = /\.(docx|docm|dotx|dotm)$/i;
   // The names WordCraft gives new documents: 'Document1' and its translations in the 0.5.0 and
@@ -124,7 +145,10 @@
     if (!(file instanceof File)) return;
     const name = String(file.name);
     if (MAYBE_RECIPIENTS.test(name)) recipientList = true;
-    if (trusted && !RECIPIENTS.test(name) && !NO_DOCUMENT.test(name)) foreignSaves.add(safeName(saveNameOf(name)));
+    if (trusted && !RECIPIENTS.test(name) && !NO_DOCUMENT.test(name)) {
+      foreignSaves.add(safeName(saveNameOf(name)));
+      if (OWN_FORMAT_SAVES) foreignSaves.add(safeName(name)); // its Save from 0.20.0 on
+    }
   };
   // `how(this)` says whether the list counts: null (not at all), else whether it is the user's.
   const watchFiles = (proto, how) => {
@@ -423,7 +447,13 @@
     // copy of the opened file that reaches WordCraft another way than the two watched passes as
     // the document; before the first stored save of an opened file without a creation time, a new
     // document the user titled like it, or (0.17.0) whose first words are its stem, does too.
+    // From 0.20.0 on, Save of an opened .odt or .rtf arrives under the opened name in that format
+    // (File > Export of that format too): WordCraft rewrites it from its model, with the losses
+    // a Word package from another program has, so it is a 'copy' and never replaces the original.
     async classify(save, entry) {
+      if (OWN_FORMAT_SAVES && save.name === entry.name && OWN_FORMAT.test(save.name) && save.name !== entry.savedName) {
+        return recipientList || foreignSaves.has(save.name) ? 'export' : 'copy';
+      }
       if (save.name !== entry.savedName || !WORD_PACKAGE.test(save.name)) return 'export';
       if (recipientList || foreignSaves.has(save.name)) return 'export';
       const info = await infoOf(save.bytes);

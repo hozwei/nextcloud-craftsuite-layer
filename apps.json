@@ -40,7 +40,7 @@
       "description": { "en": "Write and format documents, DOCX included", "de": "Texte schreiben und gestalten, auch DOCX" },
       "color": "#3f5fe0",
       "minVersion": "0.5.0",
-      "tested": "0.19.1"
+      "tested": "0.22.0"
     },
     "gridcraft": {
       "name": "GridCraft",

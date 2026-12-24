@@ -154,12 +154,12 @@ Source references are to the `v0.6.1` tag; `web.rs` is `apps/wordcraft-web/src/w
 
 | Download | Name | Kind |
 |---|---|---|
-| Save, Save As of the opened document | an opened Word package: its name; another opened type: `<stem>.docx` | `document`; for a Word package another program wrote, `copy` (see [How the adapter classifies](#how-the-adapter-classifies)) |
+| Save, Save As of the opened document | an opened Word package: its name; another opened type: `<stem>.docx`; from 0.20.0 on, Save (not Save As) of an opened `.odt` or `.rtf`: its own name and format | `document`; for a Word package another program wrote, `copy`; for the `.odt` or `.rtf` saved under its own name, `copy` (see [How the adapter classifies](#how-the-adapter-classifies)) |
 | Save of a new document (File > New, templates, Envelopes, Labels) | `<title>.docx`, mostly `Document1.docx`; from 0.17.0 on without a title `<first words>.docx` | `export` |
 | Save of the document Finish & Merge made | `<title>.docx` with the opened document's title (`Document1.docx` without one; from 0.17.0 on `<first words>.docx` without one) | `export` once a recipient list may have reached the app as a file, and when the version of the document it follows had merge fields; see [Known gaps](#known-gaps) |
 | Save of a file the user opened from their disk (File > Open, a drop) | its own save name | `export` |
 | File > Export > Word document | `<title>.docx`: what Save writes, also stamped (`ui-egui/src/file_dialogs.rs:216-223`); for an opened `.docm`, `.dotx` or `.dotm` not the saved name | like Save; otherwise `export` |
-| File > Export > PDF document, Word XML Document (0.6.1), OpenDocument Text, Rich Text Format, Web page, Markdown, LaTeX, Plain text | `<title>.<ext>` (`file_dialogs.rs:274-277`); for an opened `.odt` or `.rtf` that is the opened name | `export` |
+| File > Export > PDF document, Word XML Document (0.6.1), OpenDocument Text, Rich Text Format, Web page, Markdown, LaTeX, Plain text | `<title>.<ext>` (`file_dialogs.rs:274-277`); for an opened `.odt` or `.rtf` that is the opened name, from 0.22.0 on `<title> (1).<ext>` (`file_dialogs.rs` `export_dialog`) | `export` |
 | File > Export > Page image | `<title>.png`, the first page | `export` |
 | Export PDF from the command search (in 0.6.1 also Alt+Q) | `<save name>.pdf`, such as `report.docx.pdf` (`lib.rs:660-662`) | `export` |
 | Export Page as PNG from the command search | the save name, a Word package without the save stamp: the format follows the name (`lib.rs:659-694`) | like Save |
@@ -231,11 +231,19 @@ Everything else is `export`. In detail:
   original is never replaced. Once WordCraft has saved a file, its `app.xml` names WordCraft, and
   when that file is opened again its saves replace it.
 - **Other types become a new `.docx`.** An opened `report.odt`, `.rtf`, `.doc` or `.dot` saves
-  as `report.docx`, the `document` of that open: the Nextcloud editor page stores it as a new
+  (up to 0.19; from 0.20.0 on Save As, and Save of a `.doc` or `.dot`) as `report.docx`, the `document` of that open: the Nextcloud editor page stores it as a new
   file next to the original (under a free name, never over an existing `report.docx`), and later
   saves replace that file (see [protocol.md](../protocol.md#saves)). Export > OpenDocument Text of
-  an opened `report.odt` downloads under the opened name, but it is not the saved name, so it is
-  an `export`, and the ODT is never replaced.
+  an opened `report.odt` downloads under the opened name (from 0.22.0 on as `report (1).odt`),
+  but it is not the saved name, so it is an `export`, and the ODT is never replaced.
+- **From 0.20.0 on, Save keeps an opened `.odt` or `.rtf` in its format.** Save (Ctrl+S) writes
+  it under its own name and in its own format (`ui-egui/src/app/files.rs`, `web_save_name`),
+  rewritten from WordCraft's model with the losses that brings, so the adapter makes it a `copy`:
+  the first save is a new file next to the original, later saves replace that file, and the
+  original is never replaced. After a recipient list or a file of the user's own with that name it
+  is an `export`. Save As (F12) still writes `report.docx`, the `document`. WordCraft 0.20.0 to
+  0.21.0 were never tested: their File > Export asked the browser for a save picker it always
+  refuses; 0.22.0 downloads exports directly.
 - **New documents** save as `Document1.docx`, also when `Document1.docx` is open, and as
   `<title>.docx` when the user gave one a title. Their creation time is their own, so with an
   opened file that has one they are told apart. An opened file without one (some programs write
@@ -421,8 +429,8 @@ contract tests; the canary runs them apart from the `@ui` test.
 | Test | What it checks |
 |---|---|
 | `contract` | An allowed host: the handshake with the served app version, then the open of a `.docx` WordCraft wrote. The app sees no `showSaveFilePicker`. An edit saved with Ctrl+S arrives as the document under the opened name, with the edit and the opened creation time; Save As (F12) after another edit is the document again. A file opened from the disk (File > Open, Ctrl+O, of an RTF: `probe.docx`) and the save of a new document (Ctrl+N, `NEWDOC.docx` after its first words) arrive as new files. Nothing becomes a browser download, also not after the deadlines for the host's confirmation and result. |
-| `saved-as` | An opened `.odt` and `.rtf` save as `probe.docx`, the document, twice. A `.docx` Word wrote: the first save is a new file under the opened name, the second replaces it (`follows` the first). `Document1.docx` with a creation time saves as the document, and a new document saved under the same name is a new file; `Document1.docx` without one is a new file. The blanks of the "+ New" entry in Files (`blank.docx` on A4 and `blank-letter.docx`, from `craftsuite_layer/assets/`, served by the test server) open, and their first saves are the document. After a dropped recipient list, the opened document's save is a new file. A copy of the opened file (same name and creation time, other text) opened with File > Open, and in Chromium dropped from the desktop, saves as a new file. |
-| `ui` (`@ui`) | File > Export with the pointer on an opened `.odt`: PDF and OpenDocument Text (under the opened name) arrive as new files, Word document as the document `probe.docx`. Mailings > Finish & Merge on an opened `CRAFTSUITE-PROBE-wc01 WordCraft fixture.docx` (named after its first words) after Select Recipients > Use an Existing List…, whose picker is cancelled, and a dropped `people.txt`, which WordCraft loads as recipients: the merged document, saved under the same name (its first words; `Document1.docx` before 0.17.0) with the opened creation time, arrives as a new file. Mailings > Finish & Merge on an opened letter `invitation.docx` (titled `invitation`, with a simple `MERGEFIELD` field) after a recipient typed into Select Recipients > Type a New List…, so that no file comes in: the letter saved before the merge keeps its field and is the document, and the merged document, saved as `invitation.docx` with the opened creation time and the typed name in place of the field, arrives as a new file. |
+| `saved-as` | An opened `.odt` and `.rtf` save as `probe.docx`, the document, twice (up to 0.19); from 0.20.0 on Save writes them under their own name and format as a copy (the second save replaces the first), and Save As writes `probe.docx`, the document. A `.docx` Word wrote: the first save is a new file under the opened name, the second replaces it (`follows` the first). `Document1.docx` with a creation time saves as the document, and a new document saved under the same name is a new file; `Document1.docx` without one is a new file. The blanks of the "+ New" entry in Files (`blank.docx` on A4 and `blank-letter.docx`, from `craftsuite_layer/assets/`, served by the test server) open, and their first saves are the document. After a dropped recipient list, the opened document's save is a new file. A copy of the opened file (same name and creation time, other text) opened with File > Open, and in Chromium dropped from the desktop, saves as a new file. |
+| `ui` (`@ui`) | File > Export with the pointer on an opened `.odt`: PDF and OpenDocument Text (under the opened name; `probe (1).odt` from 0.22.0 on) arrive as new files, Word document as the document `probe.docx`. Mailings > Finish & Merge on an opened `CRAFTSUITE-PROBE-wc01 WordCraft fixture.docx` (named after its first words) after Select Recipients > Use an Existing List…, whose picker is cancelled, and a dropped `people.txt`, which WordCraft loads as recipients (from 0.20.0 on a cancelled picker ends the wait for a list, so `people.txt` is chosen in the picker instead): the merged document, saved under the same name (its first words; `Document1.docx` before 0.17.0) with the opened creation time, arrives as a new file. Mailings > Finish & Merge on an opened letter `invitation.docx` (titled `invitation`, with a simple `MERGEFIELD` field) after a recipient typed into Select Recipients > Type a New List…, so that no file comes in: the letter saved before the merge keeps its field and is the document, and the merged document, saved as `invitation.docx` with the opened creation time and the typed name in place of the field, arrives as a new file. |
 
 A test with several scenarios runs each in a page of its own and reports every scenario that
 fails as `scenario failed: <title>`, not only the first.
