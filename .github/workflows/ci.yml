@@ -32,8 +32,9 @@ jobs:
     # Ubuntu releases, so the image moves on purpose, not when GitHub flips the label.
     runs-on: ubuntu-24.04
     # Fourteen Craft apps: the blocking tests take about 20 minutes (over 40 on a slow runner, as
-    # for 0.7.0's push, where TextureCraft alone took 15), the non-blocking ones up to 35.
-    timeout-minutes: 100
+    # for 0.7.0's push, where TextureCraft alone took 15; WordCraft 0.20 and later add up to 20),
+    # the non-blocking ones up to 35.
+    timeout-minutes: 120
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

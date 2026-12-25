@@ -13,7 +13,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [0.8.8] - 2026-12-24
+## [0.8.8] - 2026-12-25
 
 WordCraft 0.22.0 is tested (`apps.json`; 0.19.1 before). Its File > Export works in the browser
 again: 0.20.0 and 0.21.0 asked for a save picker that the web build refuses, 0.22.0 downloads
@@ -30,7 +30,9 @@ the export directly. PdfCraft stays at 0.22.0 (0.23.2 still has that export bug)
 - Tests: the WordCraft spec checks those saves from 0.20.0 on, the export name `probe (1).odt`
   of 0.22.0, and the moved recipient list and Merge to New Document dialogs; a recipient list is
   chosen in Use an Existing List…'s picker, because a cancelled picker no longer waits for a
-  dropped list.
+  dropped list. From 0.20.0 on WordCraft redraws all the time while a document is open, so every
+  screenshot of the tests waits for the software renderer: its tests get twice their time (the
+  saved-as test three times), and the CI job may take 120 minutes instead of 100.
 
 ## [0.8.7] - 2026-12-21
 

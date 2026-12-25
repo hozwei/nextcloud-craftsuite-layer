@@ -527,9 +527,19 @@ function expectNoDownloads(downloads: Download[]) {
   expect(downloads.map((d) => d.suggestedFilename()), 'browser downloads').toEqual([]);
 }
 
+// From 0.20.0 on (measured on 0.21.0 and 0.22.0) WordCraft redraws all the time while a document
+// is open, also when nothing changes, so every screenshot waits for a frame of the software renderer:
+// some 4 to 10 s each with two tests on two cores, as on the CI runners. Steps are the same, only
+// slower, so the tests of these releases get more time: twice as much, three times for the
+// saved-as test (9.6 min on four cores alone).
+function slowerFromNewer(factor = 2) {
+  if (NEWER) test.setTimeout(test.info().timeout * factor);
+}
+
 // ---------------------------------------------------------------------------------------------
 
 test('contract: an allowed host opens the file and stores every save, nothing is downloaded', async ({ page }) => {
+  slowerFromNewer();
   const downloads = trackDownloads(page);
   await recordAppVersions(page);
   const app = await openInHost(page, 'craftsuite-probe.docx', `&app-ack=${SHORT_ACK}&app-result=${SHORT_RESULT}`);
@@ -601,6 +611,7 @@ test('contract: an allowed host opens the file and stores every save, nothing is
 
 test('saved-as: interchange formats, copies, new documents and files from elsewhere', async ({ context, browserName }) => {
   test.slow(); // ten scenarios, each loading the 36 MB app
+  slowerFromNewer(3);
 
   // Up to 0.19, WordCraft saves every opened file that is not a Word package as '<stem>.docx' and
   // keeps that name for later saves (ui-egui/src/lib.rs default_save_name). From 0.20.0 on, Save
@@ -750,6 +761,7 @@ async function finishAndMerge(page: Page, app: Frame) {
 
 test('ui: File > Export and Mailings > Finish & Merge with the pointer', { tag: '@ui' }, async ({ context }) => {
   test.slow(); // three scenarios, each loading the 36 MB app, and some twenty steps that wait for the picture
+  slowerFromNewer();
 
   await scenario(context, 'File > Export on an opened .odt: PDF and ODT are new files, Word document is the document', async (page, downloads) => {
     const app = await openInHost(page, 'probe.odt');

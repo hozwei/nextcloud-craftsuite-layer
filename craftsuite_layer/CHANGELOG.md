@@ -14,7 +14,7 @@ Each GitHub release takes its text from the section whose heading matches the ve
 
 ## [Unreleased]
 
-## [0.8.8] - 2026-12-24
+## [0.8.8] - 2026-12-25
 
 ### Changed
 
