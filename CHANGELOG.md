@@ -24,6 +24,8 @@ asks for a save picker the web build refuses when exporting to Word, Excel, Powe
   pictures in its New Slide menu and indents the Export dialog's choices while PDF is chosen.
   The `@ui` test clicks the new positions from 0.21.0 on and the earlier ones before. The
   translator is unchanged: the title bar's Save and Export > PowerPoint still reach Nextcloud.
+- Tests: the DesignCraft `saved-as` test gets the longer timeout of `test.slow()` like the other
+  apps' `saved-as` tests; its scenarios took more than the default 2 min on a slow CI runner.
 
 ## [0.8.8] - 2026-12-25
 

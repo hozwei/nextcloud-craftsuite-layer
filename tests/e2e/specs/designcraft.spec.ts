@@ -401,6 +401,9 @@ test('contract: an allowed host opens the file and stores every save, nothing is
 });
 
 test('saved-as: a save under another name or type than the opened file is the document', async ({ context }) => {
+  // Several scenarios in a page each; on a slow runner (CI 2026-12-28) they took more than 2 min.
+  test.slow();
+
   await scenario(context, 'an opened .idml saves as <stem>.designcraft, the document, and so does the next save', async (page, downloads) => {
     const app = await openInHost(page, 'from-indesign.idml');
     await press(page, app, 'Control+s');
