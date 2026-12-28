@@ -14,6 +14,13 @@ Each GitHub release takes its text from the section whose heading matches the ve
 
 ## [Unreleased]
 
+## [0.8.9] - 2026-12-28
+
+### Changed
+
+- No changes to the app. Released together with translators 0.8.9, which are tested with
+  DeckCraft 0.21.0.
+
 ## [0.8.8] - 2026-12-25
 
 ### Changed

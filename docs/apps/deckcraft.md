@@ -314,7 +314,9 @@ the palette closed can get lost, so the steps wait until the picture settles bef
 Only the `ui` test also clicks with the pointer; its click positions are in the `AT` table of the
 spec, measured on 0.5.0 at a 1400x900 viewport with the locale `en-US` (the Export dialog's rows
 again on 0.19.1, which added JPEG image (current slide) above PowerPoint Presentation and made
-the dialog taller). When a new release fails
+the dialog taller; New Slide, its menu and the Export dialog again on 0.21.0, which moved New
+Slide 23 px right, enlarged the menu's layout pictures and indents the dialog's choices while PDF
+is chosen; the spec picks the positions by the served version). When a new release fails
 the canary:
 
 - **Contract tests fail.** The release changed something the translator relies on: the drop

@@ -13,6 +13,18 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.9] - 2026-12-28
+
+DeckCraft 0.21.0 is tested (`apps.json`; 0.20.0 before). PdfCraft stays at 0.22.0 (0.23.2 still
+asks for a save picker the web build refuses when exporting to Word, Excel, PowerPoint or HTML).
+
+### Changed
+
+- Tests: DeckCraft 0.21.0 moved New Slide on the Home tab 23 px right, shows larger layout
+  pictures in its New Slide menu and indents the Export dialog's choices while PDF is chosen.
+  The `@ui` test clicks the new positions from 0.21.0 on and the earlier ones before. The
+  translator is unchanged: the title bar's Save and Export > PowerPoint still reach Nextcloud.
+
 ## [0.8.8] - 2026-12-25
 
 WordCraft 0.22.0 is tested (`apps.json`; 0.19.1 before). Its File > Export works in the browser
@@ -961,7 +973,9 @@ DeckCraft 0.6.1, FilmCraft 0.7.2, LightCraft 0.7.1 and EffectCraft 0.9.2 are the
 - Documentation: an index (`docs/README.md`), architecture, protocol, security, hosting,
   development, the Nextcloud app, and one page per Craft app.
 
-[Unreleased]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.7...main
+[Unreleased]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.9...main
+[0.8.9]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.8...v0.8.9
+[0.8.8]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.7...v0.8.8
 [0.8.7]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.6...v0.8.7
 [0.8.6]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.5...v0.8.6
 [0.8.5]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.4...v0.8.5

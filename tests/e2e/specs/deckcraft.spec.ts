@@ -159,23 +159,32 @@ async function chromiumOnly(browserName: string, run: () => Promise<void>) {
 
 type Box = { x: number; y: number; width: number; height: number };
 
-// Pointer targets (measured on DeckCraft 0.5.0), relative to the app frame at the pinned
-// viewport. This is the only layout knowledge in this file; when a release moves something, fix
-// it here.
+// Whether the build this run serves is 0.21.0 or later: its Home tab moved New Slide 23 px right,
+// its New Slide menu has larger layout pictures (Title Only lower and further right) and its
+// Export dialog indents the choices while PDF is chosen and is taller without them, see AT.
+const V021 = (() => {
+  const version = (JSON.parse(readFileSync(SELECTED, 'utf8')) as Record<string, string>).deckcraft ?? '';
+  const [major = 0, minor = 0] = version.split('.').map(Number);
+  return major > 0 || minor >= 21;
+})();
+
+// Pointer targets (measured on DeckCraft 0.5.0, New Slide and Export again on 0.21.0), relative to
+// the app frame at the pinned viewport. This is the only layout knowledge in this file; when a
+// release moves something, fix it here.
 const AT = {
   // Title bar: Save, the floppy disk after the home button (ribbon.rs title_bar).
   titleSave: (b: Box) => ({ x: b.x + 47, y: b.y + 18 }),
   // Home tab: the lower half of New Slide, which opens its menu of layouts.
-  newSlideMenu: (b: Box) => ({ x: b.x + 171, y: b.y + 130 }),
+  newSlideMenu: (b: Box) => ({ x: b.x + (V021 ? 194 : 171), y: b.y + 130 }),
   // New Slide menu: Title Only, the second layout of the second row.
-  newSlideTitleOnly: (b: Box) => ({ x: b.x + 309, y: b.y + 258 }),
+  newSlideTitleOnly: (b: Box) => ({ x: b.x + (V021 ? 386 : 309), y: b.y + (V021 ? 300 : 258) }),
   // Export dialog: PowerPoint Presentation (.pptx), the sixth choice since 0.19.0 added JPEG
   // image (current slide) above it (the fifth at y 289 before).
-  exportPowerPoint: (b: Box) => ({ x: b.x + 645, y: b.y + 313 }),
+  exportPowerPoint: (b: Box) => ({ x: b.x + (V021 ? 700 : 645), y: b.y + (V021 ? 357 : 313) }),
   // Export dialog: the Export button once PowerPoint is chosen (the PDF options are gone); by
   // 0.11.1 the dialog lists Outline/RTF as an eighth choice, which moved it down from y 432,
   // and the ninth choice of 0.19.0 (a taller dialog) from y 456.
-  exportButton: (b: Box) => ({ x: b.x + 833, y: b.y + 469 }),
+  exportButton: (b: Box) => ({ x: b.x + (V021 ? 848 : 833), y: b.y + (V021 ? 525 : 469) }),
 };
 
 function appFrame(page: Page): Frame {
