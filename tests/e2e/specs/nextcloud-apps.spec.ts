@@ -10,9 +10,9 @@
 // test per app:
 //
 //   photocraft    an opened probe.png, next to an unrelated 'Probe.PSD': Ctrl+S after an edit
-//                 creates 'probe (2).psd' ('probe.psd' would clash with 'Probe.PSD' on Windows
-//                 and macOS sync clients), a second save replaces it; Quick Export as PNG becomes
-//                 a new file
+//                 and a new layer creates 'probe (2).psd' ('probe.psd' would clash with
+//                 'Probe.PSD' on Windows and macOS sync clients), a second save replaces it;
+//                 Quick Export as PNG becomes a new file
 //   vectorcraft   an opened probe.svg: Ctrl+S and Enter in the Save As dialog create
 //                 probe.vectorcraft next to it, a second Ctrl+S replaces it
 //   designcraft   an opened from-indesign.idml: Ctrl+S creates from-indesign.designcraft next to
@@ -33,7 +33,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { test, expect, type Frame, type Page } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
-import { appFrames, focusCanvas, PALETTE_KEYS, press, runCommand, settle } from '../lib/craft-ui.ts';
+import { appFrames, focusCanvas, PALETTE_KEYS, press, settle, waitForTextEditing } from '../lib/craft-ui.ts';
 import { appView, login, nameLabel, newFolder, openEditor, status, trackDownloads, type Folder } from '../lib/nextcloud.ts';
 
 const fixture = (name: string) => readFileSync(new URL(`../fixtures/${name}`, import.meta.url));
@@ -94,12 +94,36 @@ test('photocraft: an opened PNG is saved as a PSD next to it, under a name free 
   const app = await openEditor(page, await folder.fileId('probe.png'), 'photocraft');
   const SAVED = 'probe (2).psd';
 
-  // PhotoCraft's shortcuts (photocraft.spec.ts): Ctrl+I inverts, Ctrl+Shift+U desaturates.
-  const editAndSave = async (edit: string) => {
-    await test.step(`ui: ${edit}, then Control+s`, async () => {
-      await press(page, app, edit);
+  // PhotoCraft's shortcuts (photocraft.spec.ts): Ctrl+I inverts, Ctrl+Shift+N and Enter add a
+  // layer. Since 0.25.0 Save writes a document with only its background as a PNG under its own
+  // name (a new file, like Quick Export) and nothing while it is unchanged: a new layer before
+  // each save makes it a changed PSD, as in photocraft.spec.ts (addLayer).
+  const addLayerAndSave = async () => {
+    await test.step('ui: Control+Shift+n, Enter (a new layer), then Control+s', async () => {
+      await press(page, app, 'Control+Shift+n');
+      await settle(appView(page), app); // the New Layer dialog
+      await page.keyboard.press('Enter');
       await settle(appView(page), app);
       await press(page, app, 'Control+s');
+    });
+  };
+  // A command from the Search panel (Ctrl+F) of PhotoCraft 0.25.0, the tested version: its field
+  // takes no focus of its own, so a click (photocraft.spec.ts, AT.searchField), the label, then
+  // Down to the first hit and Enter.
+  const search = async (label: string) => {
+    await test.step(`ui: run "${label}" from the Search panel`, async () => {
+      await press(page, app, PALETTE_KEYS.photocraft);
+      await settle(appView(page), app);
+      const box = (await appView(page).boundingBox())!;
+      await page.mouse.move(box.x + box.width - 157, box.y + 135);
+      await appFrames(app, 2);
+      await page.mouse.click(box.x + box.width - 157, box.y + 135);
+      await waitForTextEditing(app, true, 'the field of the Search panel took no focus');
+      await page.keyboard.insertText(label);
+      await appFrames(app, 3);
+      await page.keyboard.press('ArrowDown');
+      await appFrames(app, 2);
+      await page.keyboard.press('Enter');
     });
   };
 
@@ -107,7 +131,9 @@ test('photocraft: an opened PNG is saved as a PSD next to it, under a name free 
   let id = 0;
 
   await test.step('Ctrl+S after an edit creates probe (2).psd: probe.psd would clash with Probe.PSD', async () => {
-    await editAndSave('Control+i');
+    await press(page, app, 'Control+i');
+    await settle(appView(page), app);
+    await addLayerAndSave();
     id = await expectCreated(page, folder, SAVED, Object.keys(originals));
     first = await folder.get(SAVED);
     expect(first.subarray(0, 4).toString('latin1'), 'a PSD').toBe('8BPS');
@@ -115,14 +141,14 @@ test('photocraft: an opened PNG is saved as a PSD next to it, under a name free 
   });
 
   await test.step('a second save replaces probe (2).psd, and Nextcloud keeps a version', async () => {
-    await editAndSave('Control+Shift+u');
+    await addLayerAndSave();
     await expectReplaced(page, folder, SAVED, id, first, [...Object.keys(originals), SAVED]);
     await expectUnchanged(folder, originals);
   });
 
   await test.step('Quick Export as PNG becomes a new file and never replaces the PNG', async () => {
     const before = await folder.names();
-    await runCommand(page, app, 'Quick Export as PNG File', PALETTE_KEYS.photocraft);
+    await search('Quick Export as PNG');
     const exported = await expectExported(page, folder, before, SAVED);
     expect(exported).toBe('probe (2).png');
     expect((await folder.get(exported)).subarray(0, 8).toString('latin1'), 'a PNG').toBe(PNG_SIGNATURE);

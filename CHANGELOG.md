@@ -29,6 +29,8 @@ asks for a save picker the web build refuses when exporting to Word, Excel, Powe
   a layer before such saves; a flat PNG save is checked to arrive as a new file, never replacing
   the opened PNG. The translator's rules are unchanged (only its description, and
   docs/apps/photocraft.md, describe the new saves).
+  The Nextcloud test of PhotoCraft (`nextcloud-apps.spec.ts`) adds a layer before its saves and
+  runs Quick Export as PNG from the Search panel in the same way.
 
 ## [0.8.9] - 2026-12-28
 
