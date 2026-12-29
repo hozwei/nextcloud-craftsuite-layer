@@ -17,6 +17,10 @@
  *    '<stem>.psd' (a .pdn: '<stem>.pcraft'), a full rewrite. Only a PSD opened under a lowercase
  *    '.psd' name comes back under its own name. The document then takes the name it was saved
  *    under, and every later Save writes that name again.
+ *  - Since 0.25.0 Save writes nothing while the document is unchanged, and a document with only
+ *    its background in the format it was opened from, under its own name ('photo.png'), like
+ *    Quick Export as PNG: such a save is an export by the rule below. With layers it writes
+ *    '<stem>.psd' as before.
  *  - Flat exports keep the stem: Quick Export as PNG of an opened 'photo.png' downloads 'photo.png',
  *    a flattened copy. Such a download is never the document.
  *  - Files can also reach the app from the user (a drop from the desktop, File > Open). PhotoCraft

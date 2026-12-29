@@ -46,7 +46,7 @@ opens them in the app ([docs/nextcloud-app.md](docs/nextcloud-app.md#new-files))
 | App | Tested version | In the action menu for | Also on a click on the file |
 |---|---|---|---|
 | PdfCraft | 0.22.0 | `pdf` | none |
-| PhotoCraft | 0.24.6 | `psd` `psb` `pcraft` `tga` `png` `jpg` `jpeg` `webp` `gif` `bmp` `tif` `tiff` `ico` `heic` `heif` | `psd` `psb` `pcraft` `tga` |
+| PhotoCraft | 0.25.0 | `psd` `psb` `pcraft` `tga` `png` `jpg` `jpeg` `webp` `gif` `bmp` `tif` `tiff` `ico` `heic` `heif` | `psd` `psb` `pcraft` `tga` |
 | VectorCraft | 0.27.0 | `vectorcraft` `drawcraft` `ai` `eps` `svgz` `dxf` `svg` `emf` `wmf` `pdf` | `vectorcraft` `drawcraft` `eps` `svgz` `dxf` |
 | DesignCraft | 0.23.0 | `designcraft` `idml` | `designcraft` `idml` |
 | WordCraft | 0.22.0 | `docx` `docm` `dotx` `dotm` `doc` `dot` `odt` `rtf` | none |
@@ -104,7 +104,7 @@ The app is not in the Nextcloud App Store. Each
 | `SHA256SUMS` | The checksums of both |
 
 ```sh
-v=0.8.9
+v=0.8.10
 base=https://github.com/hozwei/nextcloud-craftsuite-layer/releases/download/v$v
 curl -fL --remote-name-all "$base/craftsuite_layer-$v.tar.gz" \
   "$base/craftsuite-layer-hosting-$v.tar.gz" "$base/SHA256SUMS"

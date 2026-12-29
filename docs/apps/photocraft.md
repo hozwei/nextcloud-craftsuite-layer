@@ -99,11 +99,18 @@ there to notice.
   under the same name.
 - PhotoCraft then marks the document saved and shows "Saved <name>", without knowing whether the
   host stored it.
+- Since 0.25.0 Save works as in Photoshop: it writes nothing while the document is unchanged, and
+  a document with only its background layer it writes in the format it was opened from, under
+  its own name (`photo.png` saves as `photo.png`, a flattened PNG). Only a document with layers
+  (or a PSD) is saved as `<stem>.psd`, as before. The flattened `photo.png` cannot be told from
+  Quick Export as PNG, which has the same name and kind of bytes, so the adapter keeps it a new
+  file: it never replaces the opened PNG. Add a layer (or use Save As after one) to get the
+  document `photo.psd` next to it.
 - Other downloads keep the stem, so a flat export can have the opened file's own name:
 
 | Download | Name | Kind |
 |---|---|---|
-| Save (Ctrl+S), Save As (Ctrl+Shift+S) | `<stem>.psd` (`<stem>.pcraft` for a `.pdn`), full rewrite | `document` when the adapter's rules hold, see below |
+| Save (Ctrl+S), Save As (Ctrl+Shift+S) | `<stem>.psd` (`<stem>.pcraft` for a `.pdn`), full rewrite; since 0.25.0 a document with only a background layer as `<name>` in its opened format | `document` when the adapter's rules hold, see below; the flat save of 0.25.0 `export` |
 | File > Export > Quick Export as PNG | `<stem>.png`, flattened | `export` |
 | File > Export > Export As (Ctrl+Alt+Shift+W) | `<stem>.png`, `.jpg`, `.webp`, `.tif` or `.tga` | `export` |
 | Layer > Quick Export as PNG | `<layer name>.png`; since 0.8.0 with several layers selected one PNG each, the first `<document name>.png` (`photo.psd.png`), the others `<document name>-<n>-<layer name>.png` (`crates/ui-egui/src/export_dialog.rs:76-108`, `118-146`) | `export` |
@@ -213,7 +220,7 @@ What PhotoCraft opens from a drop, by the routing above:
 | Files | What happens |
 |---|---|
 | `psd`, `psb` | Opens with layers. Saves back under a lowercase `.psd` name (a `.psb` as `<stem>.psd`). |
-| `png`, `jpg`, `jpeg`, `webp`, `gif`, `bmp`, `tif`, `tiff`, `tga`, `ico` | Opens flat. Save writes `<stem>.psd` next to it; Export As replaces nothing. |
+| `png`, `jpg`, `jpeg`, `webp`, `gif`, `bmp`, `tif`, `tiff`, `tga`, `ico` | Opens flat. Save writes `<stem>.psd` next to it (since 0.25.0 only once the document has layers; before that a flat copy under its own name, kept as a new file); Export As replaces nothing. |
 | `heic`, `heif`, `hif` | Opens flat (the web build has the `heif` feature, `apps/photocraft-web/index.html:7`). Saves as `<stem>.psd`. |
 | `qoi`, `exr`, `hdr`, `pbm`, `pgm`, `ppm`, `pam`, `pfm`, and since 0.8.0 `fits`, `fit`, `fts` (`crates/codecs/src/format.rs:156`) | Open flat. Rarely edited in Nextcloud. |
 | `dng`, `cr2`, `cr3`, `nef`, `nrw`, `arw`, `pef`, `orf`, `rw2`, `raf` | Opens the Camera Raw dialog first. |
@@ -410,7 +417,7 @@ contract tests; the canary runs them apart from the `language` test (tagged `@la
 | Test | What it checks |
 |---|---|
 | `contract` | An allowed host, `probe.psd` opened: the handshake with the served app version, then the open. An edit (Invert) saved with Ctrl+S arrives as the document `probe.psd`, a PSD with the edit; a second edit (Desaturate) saved with Save As is the document again. Quick Export as PNG arrives as an export `probe.png`. Nothing becomes a browser download, also not after the deadlines for the host's confirmation and result. |
-| `another type` | `probe.png` opened: Ctrl+S arrives as the document `probe.psd` with the open's `openId`, and so does the second Ctrl+S; Quick Export as PNG, under the opened file's own name, is an export. A different `probe.psd` opened with File > Open, and in Chromium one dropped from the desktop on the menu bar (where it opens as a tab; on the canvas 0.10.0 places it as a layer), saves as an export. `Untitled-1.png` opened (the PNG fixture under that name): its own save and that of a new document (File > New, Enter), both `Untitled-1.psd`, arrive as exports. The blank of the "+ New" entry in Files (`craftsuite_layer/assets/blank.psd`) opens, and its first Ctrl+S, without an edit, arrives as the document `blank.psd` (no `follows`) and not as a browser download. |
+| `another type` | `probe.png` opened: Ctrl+S arrives as the document `probe.psd` with the open's `openId`, and so does the second Ctrl+S (since 0.25.0 a first Ctrl+S before a layer is added arrives as an export `probe.png`, and a new layer, Ctrl+Shift+N and Enter, is the change before each save that needs `<stem>.psd` or a changed document); Quick Export as PNG, under the opened file's own name, is an export. A different `probe.psd` opened with File > Open, and in Chromium one dropped from the desktop on the menu bar (where it opens as a tab; on the canvas 0.10.0 places it as a layer), saves as an export. `Untitled-1.png` opened (the PNG fixture under that name): its own save and that of a new document (File > New, Enter), both `Untitled-1.psd`, arrive as exports. The blank of the "+ New" entry in Files (`craftsuite_layer/assets/blank.psd`) opens, and its first Ctrl+S (since 0.25.0 after a new layer) arrives as the document `blank.psd` (no `follows`) and not as a browser download. |
 | `startup` | An IndexedDB that never answers, and since 0.17.0 a download of the app (`app/*.part-*`) held back for 16 s: PhotoCraft takes drops only after 10 s (26 s), and the host gets no error, then `ready` and `delivered`. |
 | `language` | The host's `de` (`lang=de`): `ready` reports `de`, the stored `interface.language` and the adapter's mark are `de`, and the palette runs `Öffnen` (File > Open in German), which opens the file picker. Then, with no PhotoCraft running, `fr` is stored as the user's own choice, and PhotoCraft starts again with the host's `de`: `ready` reports `null`, `fr` stays, and the palette runs `Ouvrir` (File > Open in French). |
 | `ui` (`@ui`) | The paths that need pointer clicks: File > Save in the menu bar saves the document; the Export button of the Export As dialog exports `probe.png`; the first name on About > Contributors (a link, with target `_blank` since 0.7.0; since 0.24.0 the GitHub link on the About tab) opens a new window and the editor stays. |
@@ -423,7 +430,9 @@ The fixtures are written by
 [`tests/e2e/fixtures/photocraft/make-fixtures.mjs`](../../tests/e2e/fixtures/photocraft/make-fixtures.mjs):
 a 64x48 PSD and the same picture as a PNG, and a different 40x40 PSD under the same name.
 
-The tests drive PhotoCraft with the keyboard and the command palette (Ctrl+F), with the
+The tests drive PhotoCraft with the keyboard and the command palette (Ctrl+F; since 0.25.0 Ctrl+F
+opens the Search panel instead, whose field the tests click before they type a label, then
+Down and Enter run the first hit), with the
 shortcuts and English command labels from PhotoCraft's `crates/ui-egui/src/menu_catalog.rs`. They
 check the saved picture in the PSD's merged image. Only the `ui` test also clicks with the
 pointer; its click positions are in the `AT` table of the spec, measured on 0.7.0 (still right

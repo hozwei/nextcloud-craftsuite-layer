@@ -14,6 +14,13 @@ Each GitHub release takes its text from the section whose heading matches the ve
 
 ## [Unreleased]
 
+## [0.8.10] - 2026-12-29
+
+### Changed
+
+- No changes to the app. Released together with translators 0.8.10, which are tested with
+  PhotoCraft 0.25.0.
+
 ## [0.8.9] - 2026-12-28
 
 ### Changed

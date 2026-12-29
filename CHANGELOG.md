@@ -13,6 +13,23 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.10] - 2026-12-29
+
+PhotoCraft 0.25.0 is tested (`apps.json`; 0.24.6 before). PdfCraft stays at 0.22.0 (0.23.2 still
+asks for a save picker the web build refuses when exporting to Word, Excel, PowerPoint or HTML).
+
+### Changed
+
+- Tests: PhotoCraft 0.25.0 replaced its command palette (Ctrl+F) with a Search panel whose field
+  takes no focus of its own. The tests click into the field, type the label and run the first
+  hit with Down and Enter; Quick Export as PNG is listed there as `Quick Export as PNG`. Its
+  wider Export As dialog moved the Export button; the `@ui` test clicks the new position.
+- Tests: PhotoCraft 0.25.0 saves nothing while a document is unchanged, and saves a document with
+  only its background layer in its opened format under its own name (`probe.png`). The tests add
+  a layer before such saves; a flat PNG save is checked to arrive as a new file, never replacing
+  the opened PNG. The translator's rules are unchanged (only its description, and
+  docs/apps/photocraft.md, describe the new saves).
+
 ## [0.8.9] - 2026-12-28
 
 DeckCraft 0.21.0 is tested (`apps.json`; 0.20.0 before). PdfCraft stays at 0.22.0 (0.23.2 still
@@ -975,7 +992,8 @@ DeckCraft 0.6.1, FilmCraft 0.7.2, LightCraft 0.7.1 and EffectCraft 0.9.2 are the
 - Documentation: an index (`docs/README.md`), architecture, protocol, security, hosting,
   development, the Nextcloud app, and one page per Craft app.
 
-[Unreleased]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.9...main
+[Unreleased]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.10...main
+[0.8.10]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.9...v0.8.10
 [0.8.9]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.8...v0.8.9
 [0.8.8]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.7...v0.8.8
 [0.8.7]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.6...v0.8.7

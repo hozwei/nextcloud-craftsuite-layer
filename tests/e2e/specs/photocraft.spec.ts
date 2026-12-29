@@ -42,7 +42,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test as baseTest, expect, type BrowserContext, type Download, type Frame, type Page } from '@playwright/test';
-import { appFrames, PALETTE_KEYS, press, runCommand, settle } from '../lib/craft-ui.ts';
+import { appFrames, PALETTE_KEYS, press, runCommand, settle, waitForTextEditing } from '../lib/craft-ui.ts';
 
 const FIXTURES = fileURLToPath(new URL('../fixtures/photocraft/', import.meta.url));
 // Written by fixtures/photocraft/make-fixtures.mjs: 64x48, the pixel at (0, 0) is (0, 0, 64).
@@ -72,6 +72,14 @@ const V024 = (() => {
   const version = (JSON.parse(readFileSync(SELECTED, 'utf8')) as Record<string, string>).photocraft ?? '';
   const [major = 0, minor = 0] = version.split('.').map(Number);
   return major > 0 || minor >= 24;
+})();
+// Whether it is 0.25.0 or later: Ctrl+F (Edit > Search) opens a Search panel on the right instead
+// of the command palette. Its field takes no focus of its own, so a click puts the pointer in it;
+// Enter there runs nothing ('see all results'), Down and Enter run the first hit (see search()).
+const V025 = (() => {
+  const version = (JSON.parse(readFileSync(SELECTED, 'utf8')) as Record<string, string>).photocraft ?? '';
+  const [major = 0, minor = 0] = version.split('.').map(Number);
+  return major > 0 || minor >= 25;
 })();
 
 // What the test host records in window.__host (tests/e2e/host/host.js).
@@ -201,8 +209,11 @@ const AT = {
   // Windows and Linux order, last in the macOS order (Cancel Export; see platformIsMac()). 0.10.0
   // added the Color Profile rows, which moved the buttons down from +188, and 0.12.0 the Embed
   // Color Profile row, from +229.
-  // 0.24.0 added the Scale All rows and puts Export (Export…) last on every platform.
-  exportButton: (b: Box, mac: boolean) => (V024
+  // 0.24.0 added the Scale All rows and puts Export (Export…) last on every platform; 0.25.0
+  // widened the dialog (Export at +361, +282, where Cancel was before).
+  exportButton: (b: Box, mac: boolean) => (V025
+    ? { x: b.x + b.width / 2 + 361, y: b.y + b.height / 2 + 282 }
+    : V024
     ? { x: b.x + b.width / 2 + 287, y: b.y + b.height / 2 + 276 }
     : { x: b.x + b.width / 2 + (mac ? 258 : 164), y: b.y + b.height / 2 + 245 }),
   // About PhotoCraft, a modal centred in the frame and sized to its tab. On the About tab: the
@@ -214,6 +225,8 @@ const AT = {
   // lists names that open nothing; the app's own links are the row under the Discord button
   // (credits.rs HostedAbout). There: GitHub, the second.
   aboutGithubLink: (b: Box) => ({ x: b.x + b.width / 2 + 31, y: b.y + b.height / 2 + 44 }),
+  // 0.25.0 and later: the field of the Search panel (Ctrl+F), docked at the right edge.
+  searchField: (b: Box) => ({ x: b.x + b.width - 157, y: b.y + 135 }),
 };
 
 // Shortcuts, from menu_catalog.rs. Its Cmd is Ctrl or Meta in the browser (eframe web input.rs).
@@ -225,8 +238,32 @@ const KEY = {
   exportAs: 'Control+Alt+Shift+w',
   invert: 'Control+i',
   desaturate: 'Control+Shift+u',
+  newLayer: 'Control+Shift+n', // the New Layer dialog, Enter confirms 'Layer 1'
 };
 const PALETTE = PALETTE_KEYS.photocraft;
+
+// File > Export > Quick Export as PNG: its palette label up to 0.24; the Search panel lists it as
+// 'Quick Export as PNG' under 'File › Export', first, before Layer > Quick Export as PNG.
+const QUICK_EXPORT = V025 ? 'Quick Export as PNG' : 'Quick Export as PNG File';
+
+// Runs a command by its label like a user without a menu: up to 0.24 from the command palette
+// (runCommand), since 0.25.0 from the Search panel: Ctrl+F, a click into its field, the label,
+// then Down to the first hit under 'see all results' and Enter.
+async function search(page: Page, app: Frame, label: string) {
+  if (!V025) return runCommand(page, app, label, PALETTE);
+
+  await test.step(`ui: run "${label}" from the Search panel`, async () => {
+    await press(page, app, PALETTE);
+    await settle(page.locator('#app'), app); // the panel
+    await clickApp(page, app, 'the field of the Search panel', AT.searchField);
+    await waitForTextEditing(app, true, 'the field of the Search panel took no focus');
+    await page.keyboard.insertText(label); // no key events: stray letters could be shortcuts
+    await appFrames(app, 3); // the hits come on its next frame; Down and Enter must see them
+    await page.keyboard.press('ArrowDown');
+    await appFrames(app, 2);
+    await page.keyboard.press('Enter');
+  });
+}
 
 function appFrame(page: Page): Frame {
   const frame = page.frames().find((f) => f.url().startsWith(APP));
@@ -273,6 +310,18 @@ async function newDocument(page: Page, app: Frame) {
   });
 }
 
+// Layer > New > Layer (Ctrl+Shift+N, Enter). Since 0.25.0 Save writes a document with only its
+// background in the format it was opened from ('probe.png'), one with layers as '<stem>.psd'; and
+// it saves nothing while the document is unchanged. A new layer makes both true for every version.
+async function addLayer(page: Page, app: Frame) {
+  await test.step(`ui: Layer > New > Layer (${KEY.newLayer}), Enter`, async () => {
+    await press(page, app, KEY.newLayer);
+    await settle(page.locator('#app'), app); // the New Layer dialog
+    await page.keyboard.press('Enter');
+    await settle(page.locator('#app'), app);
+  });
+}
+
 // Loads the test host with PhotoCraft and a fixture, and waits until the translator has handed
 // the file to the app.
 async function openInHost(page: Page, fixture: string, query = '') {
@@ -302,7 +351,7 @@ async function openFromDisk(page: Page, app: Frame, file: string) {
 // in another language it runs another command or none, and no file picker opens.
 async function filePickerFrom(page: Page, app: Frame, label: string) {
   const chooser = page.waitForEvent('filechooser', { timeout: 10_000 }).then(() => true, () => false);
-  await runCommand(page, app, label, PALETTE);
+  await search(page, app, label);
   return chooser;
 }
 
@@ -485,7 +534,7 @@ test('contract: an opened PSD is saved back as the document, an export is a new 
   });
 
   await test.step('Quick Export as PNG arrives as a new file next to the document', async () => {
-    await runCommand(page, app, 'Quick Export as PNG File', PALETTE); // not Layer > Quick Export as PNG
+    await search(page, app, QUICK_EXPORT); // not Layer > Quick Export as PNG
     const { save, bytes } = await hostSave(page, 3);
     expectExport(save, 'probe.png');
     expectPng(bytes, PROBE);
@@ -509,20 +558,35 @@ test('another type: an opened PNG is saved as <stem>.psd, the document; a same-n
   test.slow();
   await scenario(context, 'Ctrl+S saves an opened PNG as probe.psd, the document, and so does the next Ctrl+S; a PNG export under the opened name is a new file', async (page, downloads) => {
     const app = await openInHost(page, PROBE_PNG);
-    await editAndSave(page, app, KEY.invert, KEY.save);
-    const first = await hostSave(page, 1);
+    let n = 0;
+    if (V025) {
+      // Since 0.25.0 Save writes a document with only its background as 'probe.png', a flattened
+      // PNG like Quick Export's, under the same name: it must never replace the PNG either.
+      await editAndSave(page, app, KEY.invert, KEY.save);
+      const flatSave = await hostSave(page, ++n);
+      expectExport(flatSave.save, 'probe.png');
+      expectPng(flatSave.bytes, PROBE);
+      await addLayer(page, app); // from now on Save writes probe.psd
+      await press(page, app, KEY.save);
+    } else {
+      await editAndSave(page, app, KEY.invert, KEY.save);
+    }
+    const first = await hostSave(page, ++n);
     expectDocument(first.save, 'probe.psd');
     expect(expectPsd(first.bytes, PROBE), 'the saved picture is inverted').toEqual(inverted(PROBE_CORNER));
 
-    await editAndSave(page, app, KEY.desaturate, KEY.save);
-    const second = await hostSave(page, 2);
+    // Since 0.25.0 an edit would change the new, empty layer: another layer is the change.
+    if (V025) await addLayer(page, app);
+    await editAndSave(page, app, V025 ? KEY.invert : KEY.desaturate, KEY.save);
+    const second = await hostSave(page, ++n);
     expectDocument(second.save, 'probe.psd');
     const [r, g, b] = expectPsd(second.bytes, PROBE);
-    expect([g, b], 'the saved picture is grey').toEqual([r, r]);
+    expect([r, g, b], V025 ? 'the saved picture is still inverted' : 'the saved picture is grey')
+      .toEqual(V025 ? inverted(PROBE_CORNER) : [r, r, r]);
 
     // The opened file's own name, but a flattened copy: it must never replace the PNG.
-    await runCommand(page, app, 'Quick Export as PNG File', PALETTE);
-    const flat = await hostSave(page, 3);
+    await search(page, app, QUICK_EXPORT);
+    const flat = await hostSave(page, n + 1);
     expectExport(flat.save, 'probe.png');
     expectPng(flat.bytes, PROBE);
     expectNoDownloads(downloads);
@@ -532,9 +596,11 @@ test('another type: an opened PNG is saved as <stem>.psd, the document; a same-n
   // come back under the document's name, with other content.
   await scenario(context, 'a different probe.psd opened with File > Open is never the document', async (page, downloads) => {
     const app = await openInHost(page, PROBE_PNG);
+    await addLayer(page, app); // a change, and one that saves as probe.psd (see addLayer)
     await press(page, app, KEY.save);
     expectDocument((await hostSave(page, 1)).save, 'probe.psd'); // before the other file arrived
     await openFromDisk(page, app, ELSEWHERE);
+    await addLayer(page, app);
     await press(page, app, KEY.save); // saves the active tab: the file from the disk
     const { save, bytes } = await hostSave(page, 2);
     expectExport(save, 'probe.psd');
@@ -548,12 +614,16 @@ test('another type: an opened PNG is saved as <stem>.psd, the document; a same-n
     const png = await readFile(path.join(FIXTURES, 'probe.png'));
     await page.route(`${HOST}files/photocraft/Untitled-1.png`, (route) => route.fulfill({ body: png, contentType: 'image/png' }));
     const app = await openInHost(page, 'photocraft/Untitled-1.png');
-    await editAndSave(page, app, KEY.invert, KEY.save);
+    await press(page, app, KEY.invert);
+    await settle(page.locator('#app'), app);
+    await addLayer(page, app); // saves as Untitled-1.psd (see addLayer)
+    await press(page, app, KEY.save);
     const own = await hostSave(page, 1);
     expectExport(own.save, 'Untitled-1.psd');
     expect(expectPsd(own.bytes, PROBE), 'the opened picture, inverted').toEqual(inverted(PROBE_CORNER));
 
     await newDocument(page, app);
+    await addLayer(page, app); // since 0.25.0 an unchanged new document saves nothing
     await press(page, app, KEY.save); // saves the active tab: the new document
     const other = await hostSave(page, 2);
     expectExport(other.save, 'Untitled-1.psd');
@@ -563,9 +633,11 @@ test('another type: an opened PNG is saved as <stem>.psd, the document; a same-n
 
   await chromiumOnly(browserName, () => scenario(context, 'a different probe.psd dropped from the desktop is never the document', async (page, downloads) => {
     const app = await openInHost(page, PROBE_PNG);
+    await addLayer(page, app); // a change, and one that saves as probe.psd (see addLayer)
     await press(page, app, KEY.save);
     expectDocument((await hostSave(page, 1)).save, 'probe.psd'); // before the other file arrived
     await dropFromDesktop(page, app, ELSEWHERE);
+    await addLayer(page, app);
     await press(page, app, KEY.save); // saves the active tab: the dropped file
     const { save, bytes } = await hostSave(page, 2);
     expectExport(save, 'probe.psd');
@@ -577,7 +649,10 @@ test('another type: an opened PNG is saved as <stem>.psd, the document; a same-n
   // its name tells its save from a new document's.
   await scenario(context, 'the + New blank opens and its first save replaces it', async (page, downloads) => {
     const app = await openInHost(page, 'blanks/blank.psd');
-    await press(page, app, KEY.save); // no edit needed: a dropped file has no path, so Save always saves
+    // Up to 0.24 Save always saved a dropped file (it has no path); since 0.25.0 only a changed
+    // document. The new layer keeps it a PSD.
+    await addLayer(page, app);
+    await press(page, app, KEY.save);
     expect((await hostSave(page, 1)).save).toMatchObject({ kind: 'document', openId: 1, follows: null, name: 'blank.psd' });
     expectNoDownloads(downloads);
   });
@@ -688,7 +763,7 @@ test('ui: File > Save, the Export As dialog and About > Contributors with the po
     // here, so the test needs no network. The test origins are all http.
     await context.route((url) => url.protocol === 'https:', (route) => route.fulfill({ contentType: 'text/html', body: '' }));
     const app = await openInHost(page, PROBE_PSD);
-    await runCommand(page, app, 'About PhotoCraft', PALETTE);
+    await search(page, app, 'About PhotoCraft');
     await settle(page.locator('#app'), app); // the About dialog
     let opened: Page;
     if (V024) {
