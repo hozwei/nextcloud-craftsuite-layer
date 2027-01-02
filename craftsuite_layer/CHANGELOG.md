@@ -14,6 +14,13 @@ Each GitHub release takes its text from the section whose heading matches the ve
 
 ## [Unreleased]
 
+## [0.8.11] - 2027-01-02
+
+### Changed
+
+- No changes to the app. Released together with translators 0.8.11, whose tests have longer time
+  limits for the DesignCraft contract test and the PhotoCraft "another type" test.
+
 ## [0.8.10] - 2026-12-29
 
 ### Changed

@@ -554,8 +554,9 @@ test('contract: an opened PSD is saved back as the document, an export is a new 
 
 test('another type: an opened PNG is saved as <stem>.psd, the document; a same-named file from elsewhere never is', async ({ context, browserName }) => {
   // Its scenarios start the app anew each: on a slow runner (0.24.4: 2.0 min, 0.24.5: over the
-  // 2 min limit) they need more than the default timeout.
-  test.slow();
+  // 2 min limit) they need more than the default timeout. From 0.25 each save needs a layer first:
+  // 5.5 min on a slow runner, over the 6 min of test.slow() once, so 10 min there.
+  test.setTimeout(test.info().timeout * (V025 ? 5 : 3));
   await scenario(context, 'Ctrl+S saves an opened PNG as probe.psd, the document, and so does the next Ctrl+S; a PNG export under the opened name is a new file', async (page, downloads) => {
     const app = await openInHost(page, PROBE_PNG);
     let n = 0;

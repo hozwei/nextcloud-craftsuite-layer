@@ -340,6 +340,9 @@ function expectNoDownloads(downloads: Download[]) {
 // ---------------------------------------------------------------------------------------------
 
 test('contract: an allowed host opens the file and stores every save, nothing is downloaded', async ({ page }) => {
+  // It waits out both short deadlines after the saves: on a slow runner 1.6 to 2.0 min, at or over
+  // the default 2 min limit (canaries of 2026-12-28 and 2027-01-01 passed only on a retry).
+  test.slow();
   const downloads = trackDownloads(page);
   await recordAppVersions(page);
   const app = await openInHost(page, 'craftsuite-probe.designcraft', `&app-ack=${SHORT_ACK}&app-result=${SHORT_RESULT}`);

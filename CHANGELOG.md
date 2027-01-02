@@ -13,6 +13,20 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.11] - 2027-01-02
+
+No app is newly tested; the tested versions stay as in 0.8.10. PdfCraft stays at 0.22.0 (0.23.2
+still asks for a save picker the web build refuses when exporting to Word, Excel, PowerPoint or
+HTML).
+
+### Changed
+
+- Tests: longer time limits for two tests that slow CI runners pushed over their limit, so a
+  canary no longer holds back an app that works. The DesignCraft contract test waits out both
+  short deadlines after its saves and took 1.6 to 2.0 minutes there (limit 2 minutes); it now has
+  `test.slow()`. The PhotoCraft "another type" test adds a layer before each save from 0.25 on and
+  took 5.5 to 6.1 minutes in Chromium (limit 6 minutes); it now has 10 minutes with 0.25 and later.
+
 ## [0.8.10] - 2026-12-29
 
 PhotoCraft 0.25.0 is tested (`apps.json`; 0.24.6 before). PdfCraft stays at 0.22.0 (0.23.2 still
@@ -994,7 +1008,8 @@ DeckCraft 0.6.1, FilmCraft 0.7.2, LightCraft 0.7.1 and EffectCraft 0.9.2 are the
 - Documentation: an index (`docs/README.md`), architecture, protocol, security, hosting,
   development, the Nextcloud app, and one page per Craft app.
 
-[Unreleased]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.10...main
+[Unreleased]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.11...main
+[0.8.11]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.10...v0.8.11
 [0.8.10]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.9...v0.8.10
 [0.8.9]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.8...v0.8.9
 [0.8.8]: https://github.com/hozwei/nextcloud-craftsuite-layer/compare/v0.8.7...v0.8.8
